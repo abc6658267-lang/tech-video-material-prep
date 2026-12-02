@@ -1,0 +1,1289 @@
+[
+ {
+  "sec": "s0_open",
+  "i": 0,
+  "zh": "你有没有发现，AI越聊越笨？",
+  "t0": 0,
+  "t1": 2.697,
+  "en": "Ever noticed AI gets dumber the longer you chat?",
+  "zh_disp": "你有没有发现 AI越聊越笨？"
+ },
+ {
+  "sec": "s0_open",
+  "i": 1,
+  "zh": "刚开始，它聪明又听话。",
+  "t0": 2.697,
+  "t1": 4.752,
+  "en": "At first, it's sharp and does what you ask.",
+  "zh_disp": "刚开始 它聪明又听话"
+ },
+ {
+  "sec": "s0_open",
+  "i": 2,
+  "zh": "聊到第五十句，它开始忘事。",
+  "t0": 4.752,
+  "t1": 7.417,
+  "en": "By message fifty, it starts forgetting things.",
+  "zh_disp": "聊到第五十句 它开始忘事"
+ },
+ {
+  "sec": "s0_open",
+  "i": 3,
+  "zh": "你提过的要求，它不记得了。",
+  "t0": 7.417,
+  "t1": 10.32,
+  "en": "The requirements you gave? Gone.",
+  "zh_disp": "你提过的要求 它不记得了"
+ },
+ {
+  "sec": "s0_open",
+  "i": 4,
+  "zh": "你纠正过的错，它又犯一遍。",
+  "t0": 10.32,
+  "t1": 12.855,
+  "en": "The mistakes you corrected? Back again.",
+  "zh_disp": "你纠正过的错 它又犯一遍"
+ },
+ {
+  "sec": "s0_open",
+  "i": 5,
+  "zh": "不是它今天状态不好，",
+  "t0": 12.855,
+  "t1": 14.597,
+  "en": "It's not having an off day.",
+  "zh_disp": "不是它今天状态不好"
+ },
+ {
+  "sec": "s0_open",
+  "i": 6,
+  "zh": "是你喂给它的东西，太多太杂了。",
+  "t0": 14.597,
+  "t1": 17.689,
+  "en": "You've fed it too much, and too much noise.",
+  "zh_disp": "是你喂给它的东西 太多太杂了"
+ },
+ {
+  "sec": "s0_open",
+  "i": 7,
+  "zh": "这期就讲清楚四件事：",
+  "t0": 17.689,
+  "t1": 19.665,
+  "en": "This video covers four things:",
+  "zh_disp": "这期就讲清楚四件事"
+ },
+ {
+  "sec": "s0_open",
+  "i": 8,
+  "zh": "AI为什么越聊越笨，",
+  "t0": 19.665,
+  "t1": 21.506,
+  "en": "why AI gets dumber as you chat,",
+  "zh_disp": "AI为什么越聊越笨"
+ },
+ {
+  "sec": "s0_open",
+  "i": 9,
+  "zh": "什么时候该重开对话，",
+  "t0": 21.506,
+  "t1": 23.506,
+  "en": "when to start a new chat,",
+  "zh_disp": "什么时候该重开对话"
+ },
+ {
+  "sec": "s0_open",
+  "i": 10,
+  "zh": "怎么重开不丢进度，",
+  "t0": 23.506,
+  "t1": 25.192,
+  "en": "how to restart without losing progress,",
+  "zh_disp": "怎么重开不丢进度"
+ },
+ {
+  "sec": "s0_open",
+  "i": 11,
+  "zh": "还有怎么从一开始就少喂垃圾。",
+  "t0": 25.192,
+  "t1": 27.624,
+  "en": "and how to feed it less junk from the start.",
+  "zh_disp": "还有怎么从一开始就少喂垃圾"
+ },
+ {
+  "sec": "title",
+  "i": 0,
+  "zh": "别让AI太冗杂而变笨，给你的上下文减负。",
+  "t0": 27.724,
+  "t1": 31.72,
+  "en": "Don't let clutter make your AI dumber: lighten its context.",
+  "zh_disp": "别让AI太冗杂而变笨 给你的上下文减负"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 0,
+  "zh": "现在网上一说AI变笨，",
+  "t0": 31.82,
+  "t1": 33.4,
+  "en": "Online, when people say AI got dumber,",
+  "zh_disp": "现在网上一说AI变笨"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 1,
+  "zh": "答案基本就两个：",
+  "t0": 33.4,
+  "t1": 34.733,
+  "en": "there are basically two answers:",
+  "zh_disp": "答案基本就两个"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 2,
+  "zh": "要么让你换更贵的模型，",
+  "t0": 34.733,
+  "t1": 36.525,
+  "en": "pay for a pricier model,",
+  "zh_disp": "要么让你换更贵的模型"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 3,
+  "zh": "要么说上下文窗口越大越好，",
+  "t0": 36.525,
+  "t1": 38.958,
+  "en": "or the bigger the context window, the better,",
+  "zh_disp": "要么说上下文窗口越大越好"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 4,
+  "zh": "一百万字随便塞。",
+  "t0": 38.958,
+  "t1": 40.574,
+  "en": "so stuff in a million words.",
+  "zh_disp": "一百万字随便塞"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 5,
+  "zh": "但研究数据不是这么说的。",
+  "t0": 40.574,
+  "t1": 42.614,
+  "en": "But the research says otherwise.",
+  "zh_disp": "但研究数据不是这么说的"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 6,
+  "zh": "2025年，研究机构Chroma，",
+  "t0": 42.614,
+  "t1": 45.042,
+  "en": "In 2025, the research lab Chroma",
+  "zh_disp": "2025年 研究机构Chroma"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 7,
+  "zh": "测了18个顶尖大模型。",
+  "t0": 45.042,
+  "t1": 47.043,
+  "en": "tested 18 top models.",
+  "zh_disp": "测了18个顶尖大模型"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 8,
+  "zh": "任务简单到离谱，",
+  "t0": 47.043,
+  "t1": 48.64,
+  "en": "The task was absurdly simple:",
+  "zh_disp": "任务简单到离谱"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 9,
+  "zh": "就是从一段文字里找一句话。",
+  "t0": 48.64,
+  "t1": 50.999,
+  "en": "find one sentence in a block of text.",
+  "zh_disp": "就是从一段文字里找一句话"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 10,
+  "zh": "结果所有模型都一样：",
+  "t0": 50.999,
+  "t1": 53.303,
+  "en": "Every model behaved the same:",
+  "zh_disp": "结果所有模型都一样"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 11,
+  "zh": "文字越长，表现越差。",
+  "t0": 53.303,
+  "t1": 55.464,
+  "en": "the longer the text, the worse it did.",
+  "zh_disp": "文字越长 表现越差"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 12,
+  "zh": "一个例外都没有。",
+  "t0": 55.464,
+  "t1": 57.134,
+  "en": "Not a single exception.",
+  "zh_disp": "一个例外都没有"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 13,
+  "zh": "微软和Salesforce的研究更扎心。",
+  "t0": 57.134,
+  "t1": 60.288,
+  "en": "A Microsoft and Salesforce study stings even more.",
+  "zh_disp": "微软和Salesforce的研究更扎心"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 14,
+  "zh": "15款主流模型，20多万次对话。",
+  "t0": 60.288,
+  "t1": 63.452,
+  "en": "15 leading models, over 200,000 conversations.",
+  "zh_disp": "15款主流模型 20多万次对话"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 15,
+  "zh": "同一个任务，一次说完，",
+  "t0": 63.452,
+  "t1": 65.362,
+  "en": "Same task, all said at once:",
+  "zh_disp": "同一个任务 一次说完"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 16,
+  "zh": "表现大约90分。",
+  "t0": 65.362,
+  "t1": 67.046,
+  "en": "about 90 points.",
+  "zh_disp": "表现大约90分"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 17,
+  "zh": "拆成几轮慢慢聊，",
+  "t0": 67.046,
+  "t1": 68.953,
+  "en": "Split it across several turns,",
+  "zh_disp": "拆成几轮慢慢聊"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 18,
+  "zh": "掉到65分。",
+  "t0": 68.953,
+  "t1": 70.236,
+  "en": "and it drops to 65.",
+  "zh_disp": "掉到65分"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 19,
+  "zh": "所以问题不在模型够不够强，",
+  "t0": 70.236,
+  "t1": 73.032,
+  "en": "So the problem isn't whether the model is strong enough.",
+  "zh_disp": "所以问题不在模型够不够强"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 20,
+  "zh": "在于你给它的上下文，",
+  "t0": 73.032,
+  "t1": 75.202,
+  "en": "It's whether the context you give it",
+  "zh_disp": "在于你给它的上下文"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 21,
+  "zh": "是不是太冗杂了。",
+  "t0": 75.202,
+  "t1": 76.63,
+  "en": "is too cluttered.",
+  "zh_disp": "是不是太冗杂了"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 22,
+  "zh": "Anthropic有个说法很形象：",
+  "t0": 76.63,
+  "t1": 79.35,
+  "en": "Anthropic has a vivid way to put it:",
+  "zh_disp": "Anthropic有个说法很形象"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 23,
+  "zh": "AI也有“注意力预算”。",
+  "t0": 79.35,
+  "t1": 81.473,
+  "en": "AI has an “attention budget” too.",
+  "zh_disp": "AI也有“注意力预算”"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 24,
+  "zh": "塞进去的每一个字，",
+  "t0": 81.473,
+  "t1": 83.09,
+  "en": "Every word you stuff in",
+  "zh_disp": "塞进去的每一个字"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 25,
+  "zh": "都在花这笔预算。",
+  "t0": 83.09,
+  "t1": 84.693,
+  "en": "spends part of that budget.",
+  "zh_disp": "都在花这笔预算"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 26,
+  "zh": "废话越多，",
+  "t0": 84.693,
+  "t1": 86.087,
+  "en": "The more filler there is,",
+  "zh_disp": "废话越多"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 27,
+  "zh": "真正重要的那句话，",
+  "t0": 86.087,
+  "t1": 87.691,
+  "en": "the more the one line that matters",
+  "zh_disp": "真正重要的那句话"
+ },
+ {
+  "sec": "s1_myth",
+  "i": 28,
+  "zh": "就越容易被淹没。",
+  "t0": 87.691,
+  "t1": 89.131,
+  "en": "gets buried.",
+  "zh_disp": "就越容易被淹没"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 0,
+  "zh": "先看第一步，",
+  "t0": 89.231,
+  "t1": 90.219,
+  "en": "Step one:",
+  "zh_disp": "先看第一步"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 1,
+  "zh": "什么时候该开新对话。",
+  "t0": 90.219,
+  "t1": 92.253,
+  "en": "when to start a new chat.",
+  "zh_disp": "什么时候该开新对话"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 2,
+  "zh": "直接说结论：",
+  "t0": 92.253,
+  "t1": 93.644,
+  "en": "The bottom line:",
+  "zh_disp": "直接说结论"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 3,
+  "zh": "一个任务，一个对话。",
+  "t0": 93.644,
+  "t1": 95.546,
+  "en": "one task, one chat.",
+  "zh_disp": "一个任务 一个对话"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 4,
+  "zh": "任务一换，马上重开。",
+  "t0": 95.546,
+  "t1": 97.314,
+  "en": "New task? Start fresh.",
+  "zh_disp": "任务一换 马上重开"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 5,
+  "zh": "为什么？",
+  "t0": 97.314,
+  "t1": 97.813,
+  "en": "Why?",
+  "zh_disp": "为什么？"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 6,
+  "zh": "因为前面聊过的东西，",
+  "t0": 97.813,
+  "t1": 100.21,
+  "en": "Because everything said earlier",
+  "zh_disp": "因为前面聊过的东西"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 7,
+  "zh": "都会变成它的“参考答案”。",
+  "t0": 100.21,
+  "t1": 102.274,
+  "en": "becomes its “answer key”.",
+  "zh_disp": "都会变成它的“参考答案”"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 8,
+  "zh": "有人做过一个很好玩的测试：",
+  "t0": 102.274,
+  "t1": 104.563,
+  "en": "Someone ran a fun test:",
+  "zh_disp": "有人做过一个很好玩的测试"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 9,
+  "zh": "让ChatGPT模仿乔布斯，",
+  "t0": 104.563,
+  "t1": 106.486,
+  "en": "ask ChatGPT to channel Steve Jobs",
+  "zh_disp": "让ChatGPT模仿乔布斯"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 10,
+  "zh": "给新产品起名字。",
+  "t0": 106.486,
+  "t1": 108.041,
+  "en": "and name a new product.",
+  "zh_disp": "给新产品起名字"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 11,
+  "zh": "只给文字要求，",
+  "t0": 108.041,
+  "t1": 109.466,
+  "en": "With instructions alone,",
+  "zh_disp": "只给文字要求"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 12,
+  "zh": "21%的名字以字母i开头。",
+  "t0": 109.466,
+  "t1": 112.161,
+  "en": "21% of the names start with the letter i.",
+  "zh_disp": "21%的名字以字母i开头"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 13,
+  "zh": "再附几个i开头的例子，",
+  "t0": 112.161,
+  "t1": 114.042,
+  "en": "Add a few example names starting with i,",
+  "zh_disp": "再附几个i开头的例子"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 14,
+  "zh": "直接变成100%。",
+  "t0": 114.042,
+  "t1": 115.617,
+  "en": "and it jumps to 100%.",
+  "zh_disp": "直接变成100%"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 15,
+  "zh": "长对话也是一样。",
+  "t0": 115.617,
+  "t1": 117.14,
+  "en": "Long chats work the same way.",
+  "zh_disp": "长对话也是一样"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 16,
+  "zh": "你前面让它写得正式，",
+  "t0": 117.14,
+  "t1": 118.896,
+  "en": "Ask for formal writing early on,",
+  "zh_disp": "你前面让它写得正式"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 17,
+  "zh": "后面想换成轻松的，",
+  "t0": 118.896,
+  "t1": 120.995,
+  "en": "then switch to casual later,",
+  "zh_disp": "后面想换成轻松的"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 18,
+  "zh": "它还是一股公文味。",
+  "t0": 120.995,
+  "t1": 122.876,
+  "en": "and it still sounds like a memo.",
+  "zh_disp": "它还是一股公文味"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 19,
+  "zh": "所以出现这三个信号，",
+  "t0": 122.876,
+  "t1": 124.897,
+  "en": "So when you see these three signs,",
+  "zh_disp": "所以出现这三个信号"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 20,
+  "zh": "就别硬聊了：",
+  "t0": 124.897,
+  "t1": 126.316,
+  "en": "stop pushing on:",
+  "zh_disp": "就别硬聊了"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 21,
+  "zh": "一，你提过的要求它开始忘；",
+  "t0": 126.316,
+  "t1": 128.584,
+  "en": "one, it forgets what you asked;",
+  "zh_disp": "一 你提过的要求它开始忘"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 22,
+  "zh": "二，你换了方向它还走老路；",
+  "t0": 128.584,
+  "t1": 131.194,
+  "en": "two, you change direction but it sticks to the old path;",
+  "zh_disp": "二 你换了方向它还走老路"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 23,
+  "zh": "三，它开始前后矛盾。",
+  "t0": 131.194,
+  "t1": 133.475,
+  "en": "three, it contradicts itself.",
+  "zh_disp": "三 它开始前后矛盾"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 24,
+  "zh": "这时候再多纠正一句，",
+  "t0": 133.475,
+  "t1": 135.412,
+  "en": "At that point, one more correction",
+  "zh_disp": "这时候再多纠正一句"
+ },
+ {
+  "sec": "s2_restart",
+  "i": 25,
+  "zh": "只会让上下文更乱。",
+  "t0": 135.412,
+  "t1": 137.057,
+  "en": "only makes the context messier.",
+  "zh_disp": "只会让上下文更乱"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 0,
+  "zh": "那重开了，",
+  "t0": 137.157,
+  "t1": 138.106,
+  "en": "But if you restart,",
+  "zh_disp": "那重开了"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 1,
+  "zh": "之前聊的不就白费了？",
+  "t0": 138.106,
+  "t1": 140.323,
+  "en": "isn't everything you discussed wasted?",
+  "zh_disp": "之前聊的不就白费了？"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 2,
+  "zh": "这就是第二步，",
+  "t0": 140.323,
+  "t1": 141.573,
+  "en": "That's step two:",
+  "zh_disp": "这就是第二步"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 3,
+  "zh": "怎么重开不丢进度。",
+  "t0": 141.573,
+  "t1": 143.624,
+  "en": "how to restart without losing progress.",
+  "zh_disp": "怎么重开不丢进度"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 4,
+  "zh": "方案很简单：",
+  "t0": 143.624,
+  "t1": 145.047,
+  "en": "It's simple:",
+  "zh_disp": "方案很简单"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 5,
+  "zh": "让旧对话给新对话写交接。",
+  "t0": 145.047,
+  "t1": 147.715,
+  "en": "have the old chat write a handoff for the new one.",
+  "zh_disp": "让旧对话给新对话写交接"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 6,
+  "zh": "在旧对话里发这一句：",
+  "t0": 147.715,
+  "t1": 149.492,
+  "en": "In the old chat, send this:",
+  "zh_disp": "在旧对话里发这一句"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 7,
+  "zh": "“把我们目前定下的结论、",
+  "t0": 149.492,
+  "t1": 151.471,
+  "en": "“Summarize what we've decided,",
+  "zh_disp": "“把我们目前定下的结论"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 8,
+  "zh": "做到了哪一步、还剩什么，",
+  "t0": 151.471,
+  "t1": 153.733,
+  "en": "how far we've got, and what's left,",
+  "zh_disp": "做到了哪一步、还剩什么"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 9,
+  "zh": "整理成一段交接说明。”",
+  "t0": 153.733,
+  "t1": 155.924,
+  "en": "as a handoff note.”",
+  "zh_disp": "整理成一段交接说明。”"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 10,
+  "zh": "它会给你一份干净的摘要。",
+  "t0": 155.924,
+  "t1": 158.105,
+  "en": "It gives you a clean summary.",
+  "zh_disp": "它会给你一份干净的摘要"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 11,
+  "zh": "复制，开个新对话，粘进去。",
+  "t0": 158.105,
+  "t1": 160.724,
+  "en": "Copy it, open a new chat, paste it in.",
+  "zh_disp": "复制 开个新对话 粘进去"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 12,
+  "zh": "新对话拿到的，",
+  "t0": 160.724,
+  "t1": 162.212,
+  "en": "The new chat gets",
+  "zh_disp": "新对话拿到的"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 13,
+  "zh": "只有结论，没有中间的弯路。",
+  "t0": 162.212,
+  "t1": 164.718,
+  "en": "only the conclusions, none of the detours.",
+  "zh_disp": "只有结论 没有中间的弯路"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 14,
+  "zh": "我自己做视频就这么干。",
+  "t0": 164.718,
+  "t1": 166.863,
+  "en": "That's how I make my videos.",
+  "zh_disp": "我自己做视频就这么干"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 15,
+  "zh": "一个选题从写稿聊到配音，",
+  "t0": 166.863,
+  "t1": 169.244,
+  "en": "One topic goes from script to voiceover,",
+  "zh_disp": "一个选题从写稿聊到配音"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 16,
+  "zh": "中间改了十几版。",
+  "t0": 169.244,
+  "t1": 170.728,
+  "en": "through a dozen-plus revisions.",
+  "zh_disp": "中间改了十几版"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 17,
+  "zh": "每到一个阶段，",
+  "t0": 170.728,
+  "t1": 172.001,
+  "en": "At each stage,",
+  "zh_disp": "每到一个阶段"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 18,
+  "zh": "就让它写一份交接，",
+  "t0": 172.001,
+  "t1": 173.717,
+  "en": "I have it write a handoff",
+  "zh_disp": "就让它写一份交接"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 19,
+  "zh": "新开一个对话接着干。",
+  "t0": 173.717,
+  "t1": 175.529,
+  "en": "and continue in a new chat.",
+  "zh_disp": "新开一个对话接着干"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 20,
+  "zh": "还有个容易忽略的点：",
+  "t0": 175.529,
+  "t1": 177.218,
+  "en": "One more thing people miss:",
+  "zh_disp": "还有个容易忽略的点"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 21,
+  "zh": "AI自己说过的话，",
+  "t0": 177.218,
+  "t1": 178.832,
+  "en": "what the AI itself has said",
+  "zh_disp": "AI自己说过的话"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 22,
+  "zh": "也在占上下文。",
+  "t0": 178.832,
+  "t1": 180.258,
+  "en": "takes up context too.",
+  "zh_disp": "也在占上下文"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 23,
+  "zh": "MIT今年有篇论文发现，",
+  "t0": 180.258,
+  "t1": 182.322,
+  "en": "An MIT paper this year found that",
+  "zh_disp": "MIT今年有篇论文发现"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 24,
+  "zh": "把AI过去的回复去掉，",
+  "t0": 182.322,
+  "t1": 184.238,
+  "en": "removing the AI's past replies",
+  "zh_disp": "把AI过去的回复去掉"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 25,
+  "zh": "上下文最多能缩小十倍，",
+  "t0": 184.238,
+  "t1": 186.291,
+  "en": "can shrink the context by up to ten times,",
+  "zh_disp": "上下文最多能缩小十倍"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 26,
+  "zh": "很多回答的质量根本不变。",
+  "t0": 186.291,
+  "t1": 188.322,
+  "en": "and many answers don't get any worse.",
+  "zh_disp": "很多回答的质量根本不变"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 27,
+  "zh": "它那些长篇大论，",
+  "t0": 188.322,
+  "t1": 189.992,
+  "en": "All those long-winded replies",
+  "zh_disp": "它那些长篇大论"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 28,
+  "zh": "留着反而碍事。",
+  "t0": 189.992,
+  "t1": 191.417,
+  "en": "just get in the way.",
+  "zh_disp": "留着反而碍事"
+ },
+ {
+  "sec": "s3_handoff",
+  "i": 29,
+  "zh": "交接摘要，就是帮你把这些清掉。",
+  "t0": 191.417,
+  "t1": 194.078,
+  "en": "A handoff note clears them out for you.",
+  "zh_disp": "交接摘要 就是帮你把这些清掉"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 0,
+  "zh": "重开只是治标。",
+  "t0": 194.178,
+  "t1": 195.431,
+  "en": "Restarting only treats the symptom.",
+  "zh_disp": "重开只是治标"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 1,
+  "zh": "第三步，从一开始就少喂垃圾。",
+  "t0": 195.431,
+  "t1": 198.305,
+  "en": "Step three: feed it less junk from the start.",
+  "zh_disp": "第三步 从一开始就少喂垃圾"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 2,
+  "zh": "这里有三个习惯。",
+  "t0": 198.305,
+  "t1": 199.662,
+  "en": "Here are three habits.",
+  "zh_disp": "这里有三个习惯"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 3,
+  "zh": "第一，需求一次说完整。",
+  "t0": 199.662,
+  "t1": 201.793,
+  "en": "One: state everything you need up front.",
+  "zh_disp": "第一 需求一次说完整"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 4,
+  "zh": "别想到一句补一句。",
+  "t0": 201.793,
+  "t1": 203.596,
+  "en": "Don't drip-feed it line by line.",
+  "zh_disp": "别想到一句补一句"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 5,
+  "zh": "刚才那个研究说了，",
+  "t0": 203.596,
+  "t1": 205.144,
+  "en": "As that study showed,",
+  "zh_disp": "刚才那个研究说了"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 6,
+  "zh": "拆成几轮聊，表现掉一大截。",
+  "t0": 205.144,
+  "t1": 207.809,
+  "en": "split across turns, performance drops a lot.",
+  "zh_disp": "拆成几轮聊 表现掉一大截"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 7,
+  "zh": "因为信息还没给全，",
+  "t0": 207.809,
+  "t1": 209.306,
+  "en": "Before it has the full picture,",
+  "zh_disp": "因为信息还没给全"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 8,
+  "zh": "它就先猜了个答案，",
+  "t0": 209.306,
+  "t1": 210.705,
+  "en": "it guesses an answer,",
+  "zh_disp": "它就先猜了个答案"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 9,
+  "zh": "后面你怎么补都拉不回来。",
+  "t0": 210.705,
+  "t1": 212.769,
+  "en": "and no amount of adding later pulls it back.",
+  "zh_disp": "后面你怎么补都拉不回来"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 10,
+  "zh": "第二，说错了别追加，直接改。",
+  "t0": 212.769,
+  "t1": 215.575,
+  "en": "Two: if you got it wrong, don't append. Edit.",
+  "zh_disp": "第二 说错了别追加 直接改"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 11,
+  "zh": "很多人发现问题没问对，",
+  "t0": 215.575,
+  "t1": 217.637,
+  "en": "Many people, realizing they asked the wrong thing,",
+  "zh_disp": "很多人发现问题没问对"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 12,
+  "zh": "就再发一条“不对，我是说……”",
+  "t0": 217.637,
+  "t1": 220.375,
+  "en": "send another message: “No, I meant…”",
+  "zh_disp": "就再发一条“不对 我是说……”"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 13,
+  "zh": "这一条一发，",
+  "t0": 220.375,
+  "t1": 221.28,
+  "en": "Once you send that,",
+  "zh_disp": "这一条一发"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 14,
+  "zh": "错的那条还留在上下文里。",
+  "t0": 221.28,
+  "t1": 224.127,
+  "en": "the wrong one stays in the context.",
+  "zh_disp": "错的那条还留在上下文里"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 15,
+  "zh": "正确做法是点原消息的“编辑”，",
+  "t0": 224.127,
+  "t1": 226.726,
+  "en": "The right move: hit “Edit” on the original message,",
+  "zh_disp": "正确做法是点原消息的“编辑”"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 16,
+  "zh": "改完重新发送，",
+  "t0": 226.726,
+  "t1": 228.164,
+  "en": "fix it and resend,",
+  "zh_disp": "改完重新发送"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 17,
+  "zh": "错的那条就不算数了。",
+  "t0": 228.164,
+  "t1": 230.005,
+  "en": "and the wrong one no longer counts.",
+  "zh_disp": "错的那条就不算数了"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 18,
+  "zh": "第三，重点放开头或结尾。",
+  "t0": 230.005,
+  "t1": 232.778,
+  "en": "Three: put the key points at the start or the end.",
+  "zh_disp": "第三 重点放开头或结尾"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 19,
+  "zh": "斯坦福有篇论文发现，",
+  "t0": 232.778,
+  "t1": 234.617,
+  "en": "A Stanford paper found that",
+  "zh_disp": "斯坦福有篇论文发现"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 20,
+  "zh": "关键信息埋在一大段资料中间，",
+  "t0": 234.617,
+  "t1": 237.188,
+  "en": "when key info is buried in the middle of a long text,",
+  "zh_disp": "关键信息埋在一大段资料中间"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 21,
+  "zh": "AI最容易看漏。",
+  "t0": 237.188,
+  "t1": 238.572,
+  "en": "AI is most likely to miss it.",
+  "zh_disp": "AI最容易看漏"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 22,
+  "zh": "放在开头或结尾，就准得多。",
+  "t0": 238.572,
+  "t1": 241.14,
+  "en": "At the start or the end, it's far more accurate.",
+  "zh_disp": "放在开头或结尾 就准得多"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 23,
+  "zh": "所以资料别整本扔进去，",
+  "t0": 241.14,
+  "t1": 243.153,
+  "en": "So don't dump in the whole document,",
+  "zh_disp": "所以资料别整本扔进去"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 24,
+  "zh": "只给相关的那几段。",
+  "t0": 243.153,
+  "t1": 245.078,
+  "en": "just the relevant parts.",
+  "zh_disp": "只给相关的那几段"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 25,
+  "zh": "要求写在最前面，",
+  "t0": 245.078,
+  "t1": 246.723,
+  "en": "Put your requirements first,",
+  "zh_disp": "要求写在最前面"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 26,
+  "zh": "最后再重复一遍。",
+  "t0": 246.723,
+  "t1": 248.554,
+  "en": "and repeat them at the end.",
+  "zh_disp": "最后再重复一遍"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 27,
+  "zh": "还有，记忆和自定义指令，",
+  "t0": 248.554,
+  "t1": 251.344,
+  "en": "Also, memory and custom instructions",
+  "zh_disp": "还有 记忆和自定义指令"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 28,
+  "zh": "也会占上下文。",
+  "t0": 251.344,
+  "t1": 253.062,
+  "en": "take up context too.",
+  "zh_disp": "也会占上下文"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 29,
+  "zh": "里面过时的、不相关的，",
+  "t0": 253.062,
+  "t1": 255.453,
+  "en": "Anything outdated or irrelevant,",
+  "zh_disp": "里面过时的、不相关的"
+ },
+ {
+  "sec": "s4_feed",
+  "i": 30,
+  "zh": "定期清一清。",
+  "t0": 255.453,
+  "t1": 256.571,
+  "en": "clear it out now and then.",
+  "zh_disp": "定期清一清"
+ },
+ {
+  "sec": "s5_end",
+  "i": 0,
+  "zh": "聊了这么多，",
+  "t0": 256.671,
+  "t1": 257.631,
+  "en": "After all that,",
+  "zh_disp": "聊了这么多"
+ },
+ {
+  "sec": "s5_end",
+  "i": 1,
+  "zh": "落到普通人身上就一件事：",
+  "t0": 257.631,
+  "t1": 260.009,
+  "en": "for everyday users it comes down to one thing:",
+  "zh_disp": "落到普通人身上就一件事"
+ },
+ {
+  "sec": "s5_end",
+  "i": 2,
+  "zh": "AI的上下文，不是越多越好。",
+  "t0": 260.009,
+  "t1": 262.651,
+  "en": "more context isn't better context.",
+  "zh_disp": "AI的上下文 不是越多越好"
+ },
+ {
+  "sec": "s5_end",
+  "i": 3,
+  "zh": "一个任务一个对话，",
+  "t0": 262.651,
+  "t1": 264.4,
+  "en": "One task, one chat.",
+  "zh_disp": "一个任务一个对话"
+ },
+ {
+  "sec": "s5_end",
+  "i": 4,
+  "zh": "重开前写好交接，",
+  "t0": 264.4,
+  "t1": 266.349,
+  "en": "Write a handoff before you restart.",
+  "zh_disp": "重开前写好交接"
+ },
+ {
+  "sec": "s5_end",
+  "i": 5,
+  "zh": "需求一次说清，",
+  "t0": 266.349,
+  "t1": 267.765,
+  "en": "Say it all at once.",
+  "zh_disp": "需求一次说清"
+ },
+ {
+  "sec": "s5_end",
+  "i": 6,
+  "zh": "错了就改原话。",
+  "t0": 267.765,
+  "t1": 269.298,
+  "en": "If it's wrong, edit the original.",
+  "zh_disp": "错了就改原话"
+ },
+ {
+  "sec": "s5_end",
+  "i": 7,
+  "zh": "这几个习惯养好了，",
+  "t0": 269.298,
+  "t1": 270.888,
+  "en": "Build these habits,",
+  "zh_disp": "这几个习惯养好了"
+ },
+ {
+  "sec": "s5_end",
+  "i": 8,
+  "zh": "不用换模型，",
+  "t0": 270.888,
+  "t1": 272.021,
+  "en": "and without switching models,",
+  "zh_disp": "不用换模型"
+ },
+ {
+  "sec": "s5_end",
+  "i": 9,
+  "zh": "你的AI也能聪明一大截。",
+  "t0": 272.021,
+  "t1": 273.786,
+  "en": "your AI gets a whole lot smarter.",
+  "zh_disp": "你的AI也能聪明一大截"
+ },
+ {
+  "sec": "s5_end",
+  "i": 10,
+  "zh": "最后说一句：",
+  "t0": 273.786,
+  "t1": 274.979,
+  "en": "One last thing:",
+  "zh_disp": "最后说一句"
+ },
+ {
+  "sec": "s5_end",
+  "i": 11,
+  "zh": "别再跟同一个对话聊三天三夜了。",
+  "t0": 274.979,
+  "t1": 277.781,
+  "en": "stop chatting in the same thread for three days straight.",
+  "zh_disp": "别再跟同一个对话聊三天三夜了"
+ },
+ {
+  "sec": "s5_end",
+  "i": 12,
+  "zh": "它记得的，比你想的少；",
+  "t0": 277.781,
+  "t1": 279.805,
+  "en": "It remembers less than you think,",
+  "zh_disp": "它记得的 比你想的少"
+ },
+ {
+  "sec": "s5_end",
+  "i": 13,
+  "zh": "它乱记的，比你想的多。",
+  "t0": 279.805,
+  "t1": 281.901,
+  "en": "and misremembers more than you think.",
+  "zh_disp": "它乱记的 比你想的多"
+ }
+]

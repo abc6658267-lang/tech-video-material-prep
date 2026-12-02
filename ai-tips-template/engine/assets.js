@@ -1,0 +1,1 @@
+window.TENT_OK=[];
