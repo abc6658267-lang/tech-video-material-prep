@@ -58,7 +58,8 @@ function mk(h){ const d=document.createElement('div'); d.innerHTML=h.trim(); ret
 function ev(t,type,o={}){ EV.push(Object.assign({t,type},o)); }
 // element: world billboard (x,z,y) or overlay (sx,sy)
 function E(html,o){
-  const p=Object.assign({x:0,z:0,y:0,t0:-99,t1:1e9,anim:'pop',rot:0,s:1,f:null,ov:false,bias:0,sfx:null,fog:true},o);
+  const p=Object.assign({x:0,z:0,y:0,t0:-99,t1:1e9,anim:'pop',rot:0,s:1,f:null,ov:false,bias:0,sfx:null,fog:true,idle:null},o);
+  p.ph=Math.abs(p.x*13.7+p.z*3.1+p.y*0.7)%6.2832;
   const outer=document.createElement('div'); outer.className=p.ov?'ovel':'el';
   const inner=document.createElement('div'); inner.className='in';
   inner.appendChild(typeof html==='string'?mk(html):html); outer.appendChild(inner);
@@ -89,6 +90,20 @@ function animState(p,t){
   }
   if(t>p.t1){ const v=clamp((t-p.t1)/0.22,0,1); op*=1-v; blur+=6*v; sc*=1-0.08*v; }
   return {sc,op,dx,dy,rot,blur,clip,ry};
+}
+// idle motion: continuous life after the entrance animation (props float/sway, mascots breathe/bob/walk-hop)
+function idleState(p,t){
+  const m=p.idle; if(!m||t<p.t0+0.5) return null;
+  const w=2*Math.PI, ph=p.ph, o={dx:0,dy:0,rot:0,s:1};
+  switch(m){
+    case 'float': o.dy=-12*Math.sin(w*0.42*t+ph); o.rot=2.2*Math.sin(w*0.27*t+ph*1.3); break;
+    case 'sway':  o.rot=3.6*Math.sin(w*0.33*t+ph); o.dx=5*Math.sin(w*0.33*t+ph+1); break;
+    case 'tilt':  o.rot=4.5*Math.sin(w*0.2*t+ph); o.s=1+0.012*Math.sin(w*0.2*t+ph+0.6); break;
+    case 'bob':   o.s=1+0.014*Math.sin(w*0.55*t+ph); o.dy=-9*Math.abs(Math.sin(w*0.55*t+ph)); break; // breathing + small hop
+    case 'walk': { const f=t*1.9+ph/w; o.dy=-16*Math.abs(Math.sin(w*f/2)); o.rot=2.6*Math.sin(w*f/2); o.dx=5*Math.sin(w*f/2); o.s=1+0.025*Math.cos(w*f); break; }
+    case 'nod':   o.rot=5*Math.sin(w*1.1*t+ph)*Math.exp(-0.3*((t-p.t0)%2.2)); break;
+  }
+  return o;
 }
 // camera
 function cam(t,x,z,o={}){ CAM.push(Object.assign({t,x,z,h:520,hor:350,d:1.0,e:'io',fogN:2300,fogF:5600},o)); }

@@ -1,6 +1,6 @@
 // ======================= ep02 components =======================
-const P=(n,x,z,w,o={})=>E(`<img src="assets/props/${n}.png" style="width:${w}px;display:block">`,Object.assign({x,z,anim:'land',sfx:'thump'},o));
-const DOG=(n,x,z,w,o={})=>E(`<img src="assets/dog/${n}.png" style="width:${w}px;display:block;${o.flip?'transform:scaleX(-1)':''}">`,Object.assign({x,z,anim:'land',sfx:'pop'},o));
+const P=(n,x,z,w,o={})=>E(`<img src="assets/props/${n}.png" style="width:${w}px;display:block">`,Object.assign({x,z,anim:'land',sfx:'thump',idle:'float'},o));
+const DOG=(n,x,z,w,o={})=>E(`<img src="assets/dog/${n}.png" style="width:${w}px;display:block;${o.flip?'transform:scaleX(-1)':''}">`,Object.assign({x,z,anim:'land',sfx:'pop',idle:'bob'},o));
 const BIG=(txt,x,z,o={})=>E(`<div class="sm" style="font-size:${o.fs||120}px;color:${o.color||'var(--ink)'};white-space:nowrap;line-height:1.05;${o.style||''}">${txt}</div>`,Object.assign({x,z,anim:'zoom',sfx:'pop'},o));
 const CHIP=(txt,col,x,z,o={})=>E(`<span class="chip" style="background:${col};font-size:${o.fs||34}px">${txt}</span>`,Object.assign({x,z,anim:'pop',sfx:'pop'},o));
 // generic counter with formatter
@@ -409,7 +409,10 @@ function render(t){
       if(c.fogF<9000) dof=clamp((dz-2300)/2200,0,1)*2.2; }
     p.el.style.transform=`translate(${sx}px,${sy}px) scale(${s})`;
     p.el.style.zIndex=p.ov?(5000+p.bias):Math.max(1,Math.round(4000-dz/20+p.bias));
-    p.inn.style.transform=`translate(${st.dx}px,${st.dy}px) rotate(${st.rot}deg) scale(${st.sc})`+(st.ry?` perspective(900px) rotateY(${st.ry}deg)`:'');
+    const io=idleState(p,t);
+    if(io){ p.inn.style.transformOrigin=(p.idle==='sway'||p.idle==='walk'||p.idle==='tilt'||p.idle==='bob')?'50% 100%':'50% 50%';
+      p.inn.style.transform=`translate(${st.dx+io.dx}px,${st.dy+io.dy}px) rotate(${st.rot+io.rot}deg) scale(${st.sc*io.s})`+(st.ry?` perspective(900px) rotateY(${st.ry}deg)`:''); }
+    else p.inn.style.transform=`translate(${st.dx}px,${st.dy}px) rotate(${st.rot}deg) scale(${st.sc})`+(st.ry?` perspective(900px) rotateY(${st.ry}deg)`:'');
     p.inn.style.opacity=st.op*fogA;
     const fb=st.blur+dof; p.inn.style.filter=fb>0.3?`blur(${fb.toFixed(1)}px)`:'';
     p.inn.style.clipPath=st.clip||'';

@@ -58,7 +58,8 @@ function mk(h){ const d=document.createElement('div'); d.innerHTML=h.trim(); ret
 function ev(t,type,o={}){ EV.push(Object.assign({t,type},o)); }
 // element: world billboard (x,z,y) or overlay (sx,sy)
 function E(html,o){
-  const p=Object.assign({x:0,z:0,y:0,t0:-99,t1:1e9,anim:'pop',rot:0,s:1,f:null,ov:false,bias:0,sfx:null,fog:true},o);
+  const p=Object.assign({x:0,z:0,y:0,t0:-99,t1:1e9,anim:'pop',rot:0,s:1,f:null,ov:false,bias:0,sfx:null,fog:true,idle:null},o);
+  p.ph=Math.abs(p.x*13.7+p.z*3.1+p.y*0.7)%6.2832;
   const outer=document.createElement('div'); outer.className=p.ov?'ovel':'el';
   const inner=document.createElement('div'); inner.className='in';
   inner.appendChild(typeof html==='string'?mk(html):html); outer.appendChild(inner);
@@ -89,6 +90,20 @@ function animState(p,t){
   }
   if(t>p.t1){ const v=clamp((t-p.t1)/0.22,0,1); op*=1-v; blur+=6*v; sc*=1-0.08*v; }
   return {sc,op,dx,dy,rot,blur,clip,ry};
+}
+// idle motion: continuous life after the entrance animation (props float/sway, mascots breathe/bob/walk-hop)
+function idleState(p,t){
+  const m=p.idle; if(!m||t<p.t0+0.5) return null;
+  const w=2*Math.PI, ph=p.ph, o={dx:0,dy:0,rot:0,s:1};
+  switch(m){
+    case 'float': o.dy=-12*Math.sin(w*0.42*t+ph); o.rot=2.2*Math.sin(w*0.27*t+ph*1.3); break;
+    case 'sway':  o.rot=3.6*Math.sin(w*0.33*t+ph); o.dx=5*Math.sin(w*0.33*t+ph+1); break;
+    case 'tilt':  o.rot=4.5*Math.sin(w*0.2*t+ph); o.s=1+0.012*Math.sin(w*0.2*t+ph+0.6); break;
+    case 'bob':   o.s=1+0.014*Math.sin(w*0.55*t+ph); o.dy=-9*Math.abs(Math.sin(w*0.55*t+ph)); break; // breathing + small hop
+    case 'walk': { const f=t*1.9+ph/w; o.dy=-16*Math.abs(Math.sin(w*f/2)); o.rot=2.6*Math.sin(w*f/2); o.dx=5*Math.sin(w*f/2); o.s=1+0.025*Math.cos(w*f); break; }
+    case 'nod':   o.rot=5*Math.sin(w*1.1*t+ph)*Math.exp(-0.3*((t-p.t0)%2.2)); break;
+  }
+  return o;
 }
 // camera
 function cam(t,x,z,o={}){ CAM.push(Object.assign({t,x,z,h:520,hor:350,d:1.0,e:'io',fogN:2300,fogF:5600},o)); }
@@ -160,8 +175,8 @@ function PAINT(n,t0,t1,o={}){ const p=OVE(`<div style="width:1920px;height:1080p
   p.f=(t,el)=>{ el.style.transform='translate(0px,0px)'; const k=clamp((t-t0)/(t1-t0),0,1); const im=el.querySelector('img'); im.style.transform=`scale(${lerp(o.s0||1.0,o.s1||1.08,k)}) translate(${lerp(0,o.dx||0,k)}px,${lerp(0,o.dy||0,k)}px)`;
     let op=1; if(o.fadeIn) op=clamp((t-t0)/0.35,0,1); el.style.clipPath=o.iris?`circle(${EASE.out(clamp((t-t0)/0.5,0,1))*78}% at ${o.iris})`:''; if(t>t1) op=1-clamp((t-t1)/0.25,0,1); el.style.opacity=op; el.style.display=(t<t0||t>t1+0.26)?'none':''; }; return p; }
 // ======================= ep02 components =======================
-const P=(n,x,z,w,o={})=>E(`<img src="assets/props/${n}.png" style="width:${w}px;display:block">`,Object.assign({x,z,anim:'land',sfx:'thump'},o));
-const DOG=(n,x,z,w,o={})=>E(`<img src="assets/dog/${n}.png" style="width:${w}px;display:block;${o.flip?'transform:scaleX(-1)':''}">`,Object.assign({x,z,anim:'land',sfx:'pop'},o));
+const P=(n,x,z,w,o={})=>E(`<img src="assets/props/${n}.png" style="width:${w}px;display:block">`,Object.assign({x,z,anim:'land',sfx:'thump',idle:'float'},o));
+const DOG=(n,x,z,w,o={})=>E(`<img src="assets/dog/${n}.png" style="width:${w}px;display:block;${o.flip?'transform:scaleX(-1)':''}">`,Object.assign({x,z,anim:'land',sfx:'pop',idle:'bob'},o));
 const BIG=(txt,x,z,o={})=>E(`<div class="sm" style="font-size:${o.fs||120}px;color:${o.color||'var(--ink)'};white-space:nowrap;line-height:1.05;${o.style||''}">${txt}</div>`,Object.assign({x,z,anim:'zoom',sfx:'pop'},o));
 const CHIP=(txt,col,x,z,o={})=>E(`<span class="chip" style="background:${col};font-size:${o.fs||34}px">${txt}</span>`,Object.assign({x,z,anim:'pop',sfx:'pop'},o));
 // generic counter with formatter
@@ -570,7 +585,10 @@ function render(t){
       if(c.fogF<9000) dof=clamp((dz-2300)/2200,0,1)*2.2; }
     p.el.style.transform=`translate(${sx}px,${sy}px) scale(${s})`;
     p.el.style.zIndex=p.ov?(5000+p.bias):Math.max(1,Math.round(4000-dz/20+p.bias));
-    p.inn.style.transform=`translate(${st.dx}px,${st.dy}px) rotate(${st.rot}deg) scale(${st.sc})`+(st.ry?` perspective(900px) rotateY(${st.ry}deg)`:'');
+    const io=idleState(p,t);
+    if(io){ p.inn.style.transformOrigin=(p.idle==='sway'||p.idle==='walk'||p.idle==='tilt'||p.idle==='bob')?'50% 100%':'50% 50%';
+      p.inn.style.transform=`translate(${st.dx+io.dx}px,${st.dy+io.dy}px) rotate(${st.rot+io.rot}deg) scale(${st.sc*io.s})`+(st.ry?` perspective(900px) rotateY(${st.ry}deg)`:''); }
+    else p.inn.style.transform=`translate(${st.dx}px,${st.dy}px) rotate(${st.rot}deg) scale(${st.sc})`+(st.ry?` perspective(900px) rotateY(${st.ry}deg)`:'');
     p.inn.style.opacity=st.op*fogA;
     const fb=st.blur+dof; p.inn.style.filter=fb>0.3?`blur(${fb.toFixed(1)}px)`:'';
     p.inn.style.clipPath=st.clip||'';
