@@ -1,0 +1,428 @@
+// ======================= ep02 components =======================
+const P=(n,x,z,w,o={})=>E(`<img src="assets/props/${n}.png" style="width:${w}px;display:block">`,Object.assign({x,z,anim:'land',sfx:'thump'},o));
+const DOG=(n,x,z,w,o={})=>E(`<img src="assets/dog/${n}.png" style="width:${w}px;display:block;${o.flip?'transform:scaleX(-1)':''}">`,Object.assign({x,z,anim:'land',sfx:'pop'},o));
+const BIG=(txt,x,z,o={})=>E(`<div class="sm" style="font-size:${o.fs||120}px;color:${o.color||'var(--ink)'};white-space:nowrap;line-height:1.05;${o.style||''}">${txt}</div>`,Object.assign({x,z,anim:'zoom',sfx:'pop'},o));
+const CHIP=(txt,col,x,z,o={})=>E(`<span class="chip" style="background:${col};font-size:${o.fs||34}px">${txt}</span>`,Object.assign({x,z,anim:'pop',sfx:'pop'},o));
+// generic counter with formatter
+function NUM(x,z,t0,t1,fn,o={}){ const p=E(`<div class="big sm" style="font-size:${o.fs||190}px;color:${o.color||'var(--ink)'};letter-spacing:0">${fn(0)}</div>`,Object.assign({x,z,anim:'blurin',t0:o.tshow??t0},o)); p.f=(t,el)=>{ el.querySelector('.big').textContent=fn(EASE.out(clamp((t-t0)/(t1-t0),0,1))); }; const n=Math.max(4,Math.round((t1-t0)*10)); for(let i=0;i<n;i++) ev(t0+i*(t1-t0)/n,'tick',{g:.7}); return p; }
+// odometer: digits roll vertically from a to b
+function ROLL(x,z,a,b,t0,t1,o={}){ const s=String(b), w=s.length; const fs=o.fs||180;
+  const cols=[...Array(w)].map((_,i)=>`<div class="rc" style="height:${fs}px;overflow:hidden;display:inline-block"><div class="rs">${[...Array(20)].map((_,k)=>`<div style="height:${fs}px;line-height:${fs}px">${k%10}</div>`).join('')}</div></div>`).join('');
+  const p=E(`<div class="big sm" style="font-size:${fs}px;color:${o.color||'var(--ink)'};display:flex;align-items:flex-end;letter-spacing:0">${cols}<span style="font-size:${fs*0.42}px;margin-left:10px;line-height:1.4">${o.suf||''}</span></div>`,Object.assign({x,z,anim:'blurin',t0:o.tshow??t0},o));
+  p.f=(t,el)=>{ const k=EASE.io(clamp((t-t0)/(t1-t0),0,1)); const v=a+(b-a)*k; el.querySelectorAll('.rs').forEach((r,i)=>{ const pw=Math.pow(10,w-1-i); let d=(v/pw)%10; if(i<w-1) d=Math.floor(v/pw)%10+((v%pw)>pw-1?(v%pw)-(pw-1):0); r.style.transform=`translateY(${-d*fs}px)`; }); };
+  for(let i=0;i<10;i++) ev(t0+i*(t1-t0)/10,'tick',{g:.6}); return p; }
+// screenshot window (static image, optional scroll)
+function SHOT(img,x,z,w,h,o={}){ const p=E(`<div class="win" style="width:${w}px"><div class="bar"><i style="background:#E8664A"></i><i style="background:#E9B23A"></i><i style="background:#2F8C88"></i><span style="margin-left:12px">${o.title||''}</span></div><div class="vp" style="height:${h}px"><img src="assets/${img}" style="width:${o.iw||w}px;left:${o.ix||0}px;top:${o.iy||0}px"></div>${o.extra||''}</div>`,Object.assign({x,z,anim:'unroll',sfx:'paper'},o));
+  if(o.hls){ const vp=p.inn.querySelector('.vp'); o.hls.forEach(([x,y,w,h,ht])=>{ const d=document.createElement('div'); d.className='hlb'; d.style.cssText=`position:absolute;left:${x}px;top:${y}px;height:${h}px;width:0;background:rgba(255,206,60,.45);border-radius:6px;mix-blend-mode:multiply;outline:4px solid rgba(200,67,58,.0)`; d.dataset.w=w; d.dataset.t=ht; vp.appendChild(d); ev(ht,'scratch',{dur:.4,g:.7}); });
+    const of0=p.f; p.f=(t,el)=>{ of0&&of0(t,el); el.querySelectorAll('.hlb').forEach(d=>{ d.style.width=(+d.dataset.w)*EASE.out(clamp((t-(+d.dataset.t))/0.4,0,1))+'px'; }); }; }
+  if(o.scroll){ const [ts,te,y0,y1]=o.scroll; const of1=p.f; p.f=(t,el)=>{ of1&&of1(t,el); el.querySelector('.vp img').style.top=lerp(y0,y1,EASE.io(clamp((t-ts)/(te-ts),0,1)))+'px'; }; ev(ts,'scratch',{dur:Math.min(1.2,te-ts),g:.6}); }
+  return p; }
+// recorded screen: frame sequence
+function REC(dir,x,z,w,h,o){ const p=E(`<div class="win" style="width:${w}px"><div class="bar"><i style="background:#E8664A"></i><i style="background:#E9B23A"></i><i style="background:#2F8C88"></i><span style="margin-left:12px">${o.title||'DeepSeek · 网页版'}</span><span class="rec" style="margin-left:auto;margin-right:16px;color:#C8433A;font-weight:900">● 实录</span></div><div class="vp" style="height:${h}px"><img src="assets/rec/${dir}/0001.jpg" style="width:${o.iw||w}px;left:${o.ix||0}px;top:${o.iy||0}px"></div></div>`,Object.assign({x,z,anim:'unroll',sfx:'paper'},o));
+  const segs=o.segs; // [[tStart, idxStart, idxPerSec], ...]
+  p.f=(t,el)=>{ let s=segs[0]; for(const g of segs) if(t>=g[0]) s=g; const idx=Math.max(1,Math.min(o.n,Math.round(s[1]+(t-s[0])*s[2]))); const im=el.querySelector('.vp img'); const want=`assets/rec/${dir}/${String(idx).padStart(4,'0')}.jpg`; if(!im.src.endsWith(want)) im.src=want; };
+  return p; }
+// yellow highlighter wiping across a box (screen-space inside an element: pass parent element)
+function HL(x,z,y,w,h,t0,o={}){ const p=E(`<div style="width:${w}px;height:${h}px;background:rgba(255,214,70,.55);border-radius:6px;mix-blend-mode:multiply"></div>`,Object.assign({x,z,y,t0,anim:'wipe',sfx:'scratch',bias:200},o)); return p; }
+// light sweep over an element
+function SWEEP(p,t0,o={}){ const band=document.createElement('div'); band.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit'; band.innerHTML='<div style="position:absolute;top:-20%;bottom:-20%;width:38%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,250,220,.75) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg)"></div>';
+  const host=p.inn.firstElementChild; if(getComputedStyle(host).position==='static') host.style.position='relative'; host.appendChild(band); const b=band.firstChild;
+  const of=p.f; p.f=(t,el)=>{ of&&of(t,el); const k=clamp((t-t0)/(o.d||0.7),0,1); b.style.left=lerp(-45,115,EASE.io(k))+'%'; b.style.opacity=k>0&&k<1?1:0; }; ev(t0,'shine',{g:o.g||.7}); return p; }
+// particles: burst of small pieces in world space from (x,y,z)
+function BURST(x,z,y,t0,o={}){ const n=o.n||22; const cols=o.cols||['#E8664A','#E9B23A','#2F8C88','#5B8DEF','#C8433A','#FFF9EE']; let r=Math.floor(x*7+z*3+t0*100)%2147483647||5; const rnd=()=>{ r=(r*16807)%2147483647; return r/2147483647; };
+  for(let i=0;i<n;i++){ const a=rnd()*Math.PI*2, sp=(o.sp||520)*(0.45+rnd()*0.8), vx=Math.cos(a)*sp, vy=Math.abs(Math.sin(a))*sp*1.25+(o.up||200), c=cols[i%cols.length], sz=(o.sz||26)*(0.6+rnd()*0.8), sh=o.shape||(rnd()<.5?'r':'c'), dz=(rnd()-.5)*200, spin=(rnd()-.5)*900;
+    const q=E(`<div style="width:${sz}px;height:${sh==='r'?sz*0.55:sz}px;background:${c};border-radius:${sh==='c'?'50%':'3px'};box-shadow:0 2px 0 rgba(0,0,0,.08)"></div>`,{x,z:z+dz,y,t0,t1:t0+(o.life||1.4),anim:'none',noShadow:true,bias:300});
+    q.f=(t)=>{ const u=t-t0; q.x=x+vx*u; q.y=Math.max(0,y+vy*u-900*u*u); q.rot=spin*u; }; }
+  ev(t0,o.sfx||'pop',{g:.8}); }
+// pieces falling like paper / calendar pages
+function FLUTTER(x,z,y,t0,t1,o={}){ const n=o.n||10; for(let i=0;i<n;i++){ const st=t0+i*(t1-t0)/n; const q=E(`<div class="paper" style="width:${o.w||110}px;height:${(o.w||110)*0.8}px;border-radius:6px;${o.style||''}"></div>`,{x,z:z+(i%3-1)*60,y,t0:st,t1:st+(o.life||1.6),anim:'none',noShadow:true,bias:250}); const dx=(i%2?1:-1)*(160+((i*71)%200));
+  q.f=(t)=>{ const u=t-st; q.x=x+dx*u+Math.sin(u*5+i)*60; q.y=y+260*u-260*u*u*1.2; q.rot=Math.sin(u*4+i)*40+u*120*(i%2?1:-1); }; if(i%2===0) ev(st,'paper',{g:.6}); } }
+// red strike line drawn over something
+function STRIKE(x,z,y,w,t0,o={}){ return draw(SVGB(w,40,`<path class="sk" d="M4 26 L${w-4} 14" stroke="#C8433A" stroke-width="12" fill="none" stroke-linecap="round"/>`,x,z,{y,t0,anim:'none',bias:300,sfx:null}),'.sk',t0,t0+0.25); }
+// arrow drawn
+function ARROW(x,z,y,w,t0,o={}){ return draw(SVGB(w,80,`<path class="ar" d="M6 40 Q ${w/2} ${o.bend??-30} ${w-30} 40" stroke="${o.col||'#3B2A20'}" stroke-width="10" fill="none" stroke-linecap="round"/><path class="ar" d="M${w-58} 18 L${w-24} 40 L${w-58} 64" stroke="${o.col||'#3B2A20'}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,x,z,{y,t0,anim:'none',bias:150,sfx:null}),'.ar',t0,t0+0.4); }
+// camera shake (applied in render)
+const SHAKE=[]; function shake(t,a=10){ SHAKE.push([t,a]); }
+// station helper: camera dolly to look at (x,z)
+function go(t,x,z,o={}){ cam(t,x,z-(o.back||1000),Object.assign({d:o.d??0.9,h:560},o)); }
+function hold(t,x,z,o={}){ cam(t,x,z-(o.back||1000),Object.assign({d:0,h:560},o)); CAM[CAM.length-1].drift=o.drift||[0,40]; }
+
+// ======================= SCENES =======================
+const END=LINES[LINES.length-1].t1; const DUR=END+4.0; window.DUR=DUR;
+const tT0=LINES.find(l=>l.sec==='title').t0, tT1=LINES.find(l=>l.sec==='title').t1;
+
+// ---------- OPENING: hard cuts ----------
+// O1 button repaint, 3 seconds
+const O1=-46000; hold(0,O1,1000,{h:470});
+P('G06',O1-80,1000,560,{t0:0,anim:'none',sfx:null});
+P('G01',O1+560,1020,460,{t0:0.12,anim:'land'});
+TAG('改个按钮颜色',O1-80,980,{y:470,t0:0.35,fs:46});
+BURST(O1-60,990,200,0.9,{cols:['#2F8C88','#3FA9A3','#1F6461','#FFF9EE'],n:18,sp:420,shape:'c'});
+P('G07',O1-560,1000,300,{y:420,t0:1.82,anim:'pop',sfx:'tick'});
+NUM(O1-560,990,1.95,3.0,k=>(3*k).toFixed(1)+' 秒',{y:220,fs:96,color:'var(--red)'});
+STAMP('完成',O1+40,960,{y:120,t0:3.05,fs:96,r:-8}); shake(3.08,8);
+// O2 retype a line, 3 seconds again
+const O2=-42000; hold(3.47,O2,1000,{h:480});
+const tw=CARD(`<div class="mut" style="font-size:26px">首页标语</div><div class="h" style="font-size:54px;margin-top:6px;white-space:nowrap"><span class="ty"></span><span style="color:var(--red)">|</span></div>`,O2-120,1000,820,{y:330,t0:3.5,anim:'flip'});
+{ const A='新品上市，限时优惠', B='新品来了，手慢无'; tw.f=(t,el)=>{ const u=t-3.9; let s; if(u<0) s=A; else if(u<0.6) s=A.slice(0,Math.max(0,Math.round(A.length*(1-u/0.6)))); else s=B.slice(0,Math.round(B.length*clamp((u-0.6)/0.9,0,1))); el.querySelector('.ty').textContent=s; }; ev(3.9,'typing',{dur:1.6}); }
+P('G20',O2-120,1060,520,{t0:3.55,anim:'rise'});
+P('G07',O2+520,1000,280,{y:300,t0:5.61,anim:'pop',sfx:'tick'});
+STAMP('又 3 秒',O2+520,980,{y:120,t0:5.75,fs:80,r:7});
+// O3 a month of small jobs
+const O3=-38000; hold(6.48,O3,1000,{h:500,drift:[0,-60]});
+const cal=P('G08',O3-380,1000,620,{t0:6.5,anim:'none',sfx:null});
+{ const marks=E(`<div style="width:620px;height:600px;position:relative">${[...Array(18)].map((_,i)=>`<span class="xm" style="position:absolute;left:${118+(i%6)*68}px;top:${250+Math.floor(i/6)*78}px;font:900 48px Smiley;color:#C8433A;opacity:0">✕</span>`).join('')}</div>`,{x:O3-380,z:995,y:0,t0:6.5,anim:'none',bias:50});
+  marks.f=(t,el)=>{ el.querySelectorAll('.xm').forEach((m,i)=>{ m.style.opacity=t>6.7+i*0.11?1:0; }); }; for(let i=0;i<18;i+=2) ev(6.7+i*0.11,'tick',{g:.7}); }
+P('G01',O3+380,1020,420,{t0:8.76});
+[0,1,2,3,4].forEach(i=>P('G04',O3+180+i*95,960,110,{t0:8.95+i*0.12,anim:'drop',sfx:i%2?null:'thump',sg:.6}));
+P('G11',O3+620,960,150,{t0:9.6,anim:'pop'});
+TAG('小活专用',O3+400,990,{y:560,t0:9.4,fs:50});
+// O4 painting: tiny note to a giant robot
+PAINT('F01',11.19,14.22,{s0:1.12,s1:1.0,org:'45% 45%',iris:'50% 50%'}); ev(11.2,'whoosh',{g:.6});
+OVE(`<div class="tagp" style="font-size:54px">大活？<span style="color:var(--red)">从没交过</span></div>`,1420,180,{t0:12.4,t1:14.2,anim:'stamp',sfx:'stamp',bias:900});
+// O5 three things
+const O5=-34000; hold(14.22,O5,1000,{drift:[0,50]});
+E(`<div class="sm" style="font-size:72px;color:var(--ink)">这期讲清楚 <span style="color:var(--red);font-size:104px">3</span> 件事</div>`,{x:O5-160,z:1000,y:650,t0:14.3,anim:'zoom',sfx:'pop'});
+[['01','两个“低估”','两个','G09'],['02','2 倍到 100 倍的梯子','梯子','G19'],['03','“除以 30”的练习','的练习','G27']].forEach(([n,txt,key,pr],i)=>{
+  E(`<div style="display:flex;align-items:center;gap:26px">${torn(txt,66,{no:n,r:[-2,1.5,-1][i]})}<img src="assets/props/${pr}.png" style="height:150px"></div>`,{x:O5-160+[0,60,-30][i],z:1000,y:470-i*175,t0:L(key)-0.1,anim:'slideL',sfx:'paper'}); });
+DOG('M07',O5+760,980,380,{t0:14.3});
+// TITLE
+cam(tT0-0.04,0,-3400,{d:0,h:1700,hor:230,fogN:3000,fogF:30000}); CAM[CAM.length-1].drift=[0,280,-60];
+const ttl=OVE(`<div style="width:1920px;height:940px;display:flex;align-items:center;justify-content:center"><div class="cin" style="text-align:center"><div style="display:inline-block">${torn('卡住你的不是 Agent 的 token',96,{r:-1})}</div><br><div style="margin-top:18px;display:inline-block" class="t2">${torn('<span style="color:var(--red)">而是你的能力！</span>',120,{r:1.2})}</div></div></div>`,0,0,{t0:tT0,t1:tT1+0.05,anim:'none',bias:900}); ttl.custom=true;
+ttl.f=(t,el)=>{ const u=t-tT0; el.style.transform='translate(0px,0px)'; el.querySelector('.cin').style.transform=`scale(${0.7+0.3*spring(u*1.1,0.55,14)})`; const t2=el.querySelector('.t2'); t2.style.transform=`scale(${u<0.9?0:0.6+0.4*spring((u-0.9)*1.1,0.5,15)})`; el.style.opacity=clamp(u*6,0,1)*(t>tT1?1-clamp((t-tT1)/0.2,0,1):1); el.style.display=(t<tT0||t>tT1+0.3)?'none':''; };
+ev(tT0+0.05,'paper',{g:1.2}); ev(tT0+0.95,'stamp',{g:.9}); shake(tT0+1.0,9); ev(tT0+0.1,'whoosh',{g:.5});
+BURST(0,1200,300,tT0+1.0,{n:40,sp:900,up:500,life:1.8,sfx:'pop'});
+
+// ---------- CHAPTER 01: two underestimates ----------
+const S1=27.14;
+const Z1=2000; hold(S1,0,Z1,{drift:[0,30]});
+chapter(S1,'01','两个“低估”','');
+const osm=CARD(`<div style="display:flex;align-items:center;gap:16px"><div style="width:64px;height:64px;border-radius:50%;background:#3B2A20;color:#fff;font:900 30px Smiley;display:flex;align-items:center;justify-content:center">AO</div><div><div class="h" style="font-size:34px">Addy Osmani</div><div class="mut" style="font-size:24px">谷歌工程负责人 · X 长文 · 2026-12-02</div></div></div><div class="q" style="font-size:40px;margin-top:18px;line-height:1.25">“Your Ambition is your Agent's Bottleneck.”</div><div class="h" style="font-size:44px;margin-top:12px;color:var(--red)">你的野心，才是 Agent 的瓶颈</div>`,-120,Z1,820,{y:180,t0:L('谷歌的工程负责人'),anim:'flip'});
+HL(-120,Z1-10,206,760,58,L('你的野心，才是'),{});
+SWEEP(osm,L('标题很直白')+0.3);
+DOG('M06',560,Z1-40,360,{t0:L('前两天写了篇')});
+// can do vs dare to give
+const Z1b=4600; go(L('今天的模型能做的事')-0.35,0,Z1b);
+P('G02',-420,Z1b,640,{t0:L('今天的模型能做的事')});
+TAG('它能扛的',-420,Z1b-30,{y:740,t0:L('今天的模型能做的事')+0.4});
+DOG('M13',460,Z1b-60,330,{t0:L('比你敢交给它的')});
+TAG('你敢交的',460,Z1b-80,{y:430,t0:L('比你敢交给它的')+0.3});
+BIG('≫',20,Z1b-80,{y:220,fs:200,color:'var(--red)',t0:L('比你敢交给它的')+0.6,sfx:'stamp'});
+// METR
+const Z1c=7200; go(L('有机构专门测过')-0.35,-200,Z1c);
+const metr=E(`<div style="padding:16px;background:#8C6B4F;border-radius:12px;box-shadow:0 14px 26px rgba(90,60,30,.25)"><img src="assets/cite/metr.jpg" style="width:900px;display:block;border-radius:4px"><div style="color:#FFF3DF;font-size:24px;margin-top:8px;font-weight:700">METR · AI 能完成的任务时长（50% 成功率）</div></div>`,{x:-480,z:Z1c,y:120,t0:L('有机构专门测过'),anim:'unroll',sfx:'paper'});
+SWEEP(metr,L('越来越长')+0.2,{d:1.0});
+P('G10',560,Z1c-60,560,{t0:L('越来越长')});
+BIG('7 个月 ×2',600,Z1c-100,{y:520,fs:84,t0:L('以前，七个月'),color:'var(--ink)'});
+STRIKE(600,Z1c-110,545,380,L('最近，四个月')+0.1);
+BIG('4 个月 ×2',600,Z1c-120,{y:380,fs:100,t0:L('最近，四个月')+0.3,color:'var(--red)',anim:'stamp',sfx:'stamp'});
+go(L('最新的模型，')-0.3,260,Z1c+300,{back:1000});
+ROLL(240,Z1c+240,0,12,L('最新的模型，'),L('人类专家要')+0.5,{y:250,fs:230,suf:'小时',color:'var(--red)',tshow:L('最新的模型，')});
+CHIP('成功率 50%','#2F8C88',640,Z1c+230,{y:560,t0:L('有一半把握')});
+P('G07',-200,Z1c+260,260,{y:300,t0:L('人类专家要'),anim:'pop',sfx:'tick'});
+// "help me fix this sentence"
+const Z1d=9800; go(L('但多数人交给它的')-0.35,0,Z1d);
+REC('r01',-260,Z1d,760,560,{y:60,t0:L('但多数人交给它的'),n:362,iw:1150,ix:-200,iy:-120,segs:[[L('但多数人交给它的'),62,15]]});
+P('G11',420,Z1d-40,230,{t0:L('帮我改改这段话'),anim:'pop'});
+TAG('又一个小活',460,Z1d-60,{y:420,t0:L('帮我改改这段话')+0.3});
+// why? two underestimates
+const Z1e=12000; go(L('为什么？')-0.3,0,Z1e);
+DOG('M09',-380,Z1e,380,{t0:L('为什么？')});
+FE('red_question_mark',-200,Z1e-30,130,{y:460,t0:L('为什么？')+0.15,anim:'zoom'});
+E(`<div style="display:flex;gap:30px">${torn('低估 ①',72,{r:-2})}${torn('低估 ②',72,{r:2})}</div>`,{x:300,z:Z1e,y:280,t0:L('因为有两个低估'),anim:'flip',sfx:'paper'});
+// your underestimate
+const Z1f=14400; go(L('第一个，是你的低估')-0.35,-300,Z1f);
+TAG('① 你的低估',-300,Z1f-60,{y:640,t0:L('第一个，是你的低估'),fs:54});
+P('G12',-560,Z1f,520,{t0:L('你按自己的速度')});
+TAG('按人的速度估',-560,Z1f-40,{y:440,t0:L('你按自己的速度')+0.4});
+P('G08',80,Z1f,420,{t0:L('三个月的活'),anim:'flip'});
+BIG('3 个月',80,Z1f-30,{y:610,fs:90,t0:L('三个月的活')+0.2,color:'var(--red)'});
+P('G05',560,Z1f+40,480,{t0:L('你觉得它也得干很久')});
+STAMP('不交了',560,Z1f-20,{y:200,t0:L('干脆就不交了')+0.1,fs:88,r:-12}); shake(L('干脆就不交了')+0.14,7);
+// model's underestimate
+const Z1g=17000; go(L('第二个，是模型自己的低估')-0.35,0,Z1g);
+TAG('② 模型的低估',-300,Z1g-80,{y:660,t0:L('第二个，是模型自己的低估'),fs:54});
+STAMP('更隐蔽',360,Z1g-80,{y:600,t0:L('这个更隐蔽'),fs:70,r:6});
+P('G13',-420,Z1g,620,{t0:L('模型是从人类的文字里')});
+TAG('人类写的文字',-420,Z1g-30,{y:-20,t0:L('模型是从人类的文字里')+0.3,anim:'rise'});
+P('G01',520,Z1g-20,420,{t0:L('学会“干活”')});
+{ const qs=[['“这个得慢慢来。”','这个得慢慢来'],['“先做个小版本吧。”','先做个小版本']]; qs.forEach(([s,k],i)=>{ const t0=L(k); const q=CARD(`<div class="h" style="font-size:46px;white-space:nowrap">${s}</div>`,-420,Z1g-60,560,{y:520,t0,anim:'none',sfx:'paper',style:i?'background:var(--coral-l);border-color:#F0B9A6':''}); q.f=(t)=>{ const u=EASE.out(clamp((t-t0)/0.8,0,1)); q.x=lerp(-420,420,u); q.y=lerp(520,560-i*130,u)+Math.sin(u*Math.PI)*120; }; }); }
+P('G14',80,Z1g-80,360,{t0:L('所以它定目标，也跟着保守')});
+P('G09',-120,Z1g-140,300,{t0:L('所以它定目标，也跟着保守')+0.3,anim:'pop'});
+// "I suggest step one"
+const Z1h=19600; go(L('你问它能不能做')-0.35,0,Z1h);
+DOG('M07',-520,Z1h,360,{t0:L('你问它能不能做')});
+P('G01',420,Z1h,440,{t0:L('你问它能不能做')+0.2});
+E(`<div class="paper pad h" style="font-size:46px;position:relative;white-space:nowrap">建议先做第一步 👣</div>`,{x:380,z:Z1h-30,y:620,t0:L('它说：建议先做第一步'),anim:'pop',sfx:'pop'});
+DOG('M01',-520,Z1h-10,360,{t0:L('你一听，好'),anim:'none',sfx:null,bias:5});
+CHIP('好，那就第一步','#E9B23A',-500,Z1h-40,{y:470,t0:L('你一听，好')+0.2,fs:38});
+// real test: doubao
+const Z1i=22200; go(L('我真试了一次')-0.35,-150,Z1i);
+STAMP('实测',-720,Z1i-40,{y:600,t0:L('我真试了一次'),fs:80,r:-8});
+SHOT('shots/R02_1_estimate_top.png',-360,Z1i,1000,600,{y:40,t0:L('我真试了一次')+0.2,title:'豆包 · 网页版',iw:1976,ix:-484,iy:-60,hls:[[16,326,876,50,L('它说：一两天到三周')+0.2],[16,426,876,50,L('它说：一两天到三周')+1.2]]});
+['1～2 天','3～5 天','1～3 周'].forEach((s,i)=>CHIP(s,['#2F8C88','#E9B23A','#C8433A'][i],470,Z1i-60,{y:560-i*110,t0:L('它说：一两天到三周')+0.2+i*0.45,fs:48}));
+['阶段 1','阶段 2','阶段 3','阶段 4'].forEach((s,i)=>CARD(`<div class="h" style="font-size:36px;white-space:nowrap">${s}</div>`,0,Z1i-90,190,{x:-120+i*210,y:60,t0:L('还帮我拆成了四个阶段')+i*0.25,anim:'drop',rot:[-4,3,-2,4][i]}));
+// big goal
+const Z1j=24800; go(L('我换个做法')-0.35,0,Z1j);
+DOG('M14',-620,Z1j,520,{t0:L('我换个做法')});
+STRIKE(-80,Z1j-60,700,360,L('不问多久')+0.1);
+TAG('多久？',-80,Z1j-50,{y:690,t0:L('不问多久')-0.2,fs:50});
+[['目标','#E8664A'],['护栏','#2F8C88'],['完成标准','#5B8DEF']].forEach(([s,c],i)=>CHIP(s,c,-80+(i-1)*260,Z1j-40,{y:520,t0:L('直接交目标')+0.3+i*0.45,t1:L('一分二十五秒')-0.1,fs:52,anim:'flip'}));
+go(L('一分二十五秒')-0.3,350,Z1j+200,{back:1050});
+SHOT('shots/R03_1_code_start.png',560,Z1j+200,760,540,{y:120,t0:L('一分二十五秒')-0.1,title:'豆包 · 生成的网页代码',iw:1500,ix:-700,iy:-60,scroll:[L('一分二十五秒'),L('打开就能用'),-60,-420]});
+NUM(-60,Z1j+150,L('一分二十五秒'),L('一分二十五秒')+1.1,k=>{ const s=Math.round(85*k); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; },{y:420,fs:190,color:'var(--red)'});
+ROLL(-60,Z1j+150,0,461,L('四百六十一行'),L('四百六十一行')+1.2,{y:120,fs:150,suf:'行代码'});
+go(L('打开就能用')-0.25,560,Z1j+1600,{back:1050,d:0.7});
+SHOT('shots/R03b_2_after_entries.png',560,Z1j+1600,900,600,{y:80,t0:L('打开就能用')-0.1,title:'家庭开销记账本 · 打开就能用',iw:1500,ix:-300,iy:-20,anim:'zoom'});
+FE('check_mark_button',1080,Z1j+1560,170,{y:620,t0:L('打开就能用')+0.4,anim:'stamp',sfx:'ding'});
+BURST(1000,Z1j+1560,660,L('打开就能用')+0.45,{n:26});
+// big job chopped into crumbs
+const Z1k=28400; go(L('两个低估叠在一起')-0.05,0,Z1k,{d:0.8});
+P('G15',0,Z1k,640,{t0:L('两个低估叠在一起')});
+E(`<div style="display:flex;gap:20px">${torn('低估 ①',50,{r:-2})}${torn('低估 ②',50,{r:2})}</div>`,{x:0,z:Z1k-60,y:760,t0:L('两个低估叠在一起')+0.2,anim:'slideL',sfx:'paper'});
+BURST(0,Z1k-30,320,L('大活就被切成')+0.3,{n:30,cols:['#F9D3C4','#E9B23A','#FFF9EE','#E8664A'],shape:'r',sz:30,sfx:'thump'}); shake(L('大活就被切成')+0.3,8);
+TAG('大活 → 碎活',0,Z1k-80,{y:-10,t0:L('大活就被切成')+0.4,fs:56,anim:'rise'});
+// guardrail + finish line
+const Z1l=31000; go(L('怎么办？')-0.3,0,Z1l);
+DOG('M02',-200,Z1l,380,{t0:L('直接把大目标交给它')});
+const crate=P('G05',220,Z1l,520,{t0:L('怎么办？'),anim:'drop'});
+{ const t0=L('直接把大目标交给它'); const of=crate.f; crate.f=(t,el)=>{ of&&of(t,el); crate.x=220+260*EASE.io(clamp((t-t0-0.2)/1.2,0,1)); }; ev(t0+0.2,'creak',{g:.6}); }
+CHIP('两样东西','#3B2A20',0,Z1l-80,{y:640,t0:L('但给它两样东西'),fs:44});
+go(L('一是护栏')-0.35,-420,Z1l+1500);
+P('G16',-640,Z1l+1500,560,{t0:L('一是护栏')});
+P('G16',-140,Z1l+1500,560,{t0:L('一是护栏')+0.2,sfx:null});
+TAG('护栏：哪些不能碰',-420,Z1l+1460,{y:560,t0:L('一是护栏')+0.45,fs:50});
+FE('cross_mark',-420,Z1l+1450,120,{y:330,t0:L('哪些不能碰')+0.3,anim:'stamp',sfx:'stamp'});
+go(L('二是终点线')-0.35,420,Z1l+3000);
+P('G17',420,Z1l+3000,700,{t0:L('二是终点线')});
+TAG('终点线：什么叫做完',420,Z1l+2960,{y:650,t0:L('二是终点线')+0.4,fs:50});
+BURST(420,Z1l+2960,520,L('什么叫做完')+0.4,{n:28});
+// ceiling
+const Z1m=36000; go(L('那步骤呢')-0.3,0,Z1m);
+DOG('M05',-560,Z1m,350,{t0:L('那步骤呢')});
+STAMP('别替它拆',-520,Z1m-40,{y:480,t0:L('别替它拆'),fs:76,r:-6}); shake(L('别替它拆')+0.04,6);
+P('G18',360,Z1m,560,{t0:L('你拆的步骤')});
+TAG('你拆的步骤 = 天花板',360,Z1m-40,{y:640,t0:L('就是它的天花板')-0.4,fs:46});
+// only small jobs
+const Z1n=38600; go(L('老给它小活')-0.3,0,Z1n);
+for(let i=0;i<9;i++) P('G04',-500+(i%3)*120,Z1n-20+Math.floor(i/3)*10,150,{y:Math.floor(i/3)*110,t0:L('老给它小活')+i*0.1,anim:'drop',sfx:i%3?null:'thump',sg:.5});
+P('G01',360,Z1n,440,{t0:L('半年后你会说')});
+CARD(`<div class="h" style="font-size:44px">“它只适合干小活”</div>`,360,Z1n-40,520,{y:560,t0:L('它只适合干小活'),anim:'pop'});
+STAMP('是你只给过小活',0,Z1n-120,{y:200,t0:L('其实，是你只让它')+0.5,fs:74,r:-5}); shake(L('其实，是你只让它')+0.55,7);
+
+// ---------- CHAPTER 02: the ladder ----------
+const S2=L('把效率想成一架梯子');
+const ZL=42000, LX=-760; // ladder base
+cam(S2-0.3,LX+420,ZL-2700,{d:1.4,h:1250,hor:330});
+chapter(S2,'02','2 倍到 100 倍的梯子','');
+const lad=P('G19',LX,ZL,1150,{t0:S2+0.1,anim:'grow',sfx:'thump'});
+const RUNG=[0,600,1200,1800];
+['2×','5×','10×','100×'].forEach((s,i)=>E(`<div class="big sm" style="font-size:190px;color:${['#2F8C88','#E9B23A','#E8664A','#C8433A'][i]}">${s}</div>`,{x:LX+620,z:ZL-20,y:RUNG[i]+120,t0:L('2倍，5倍，10倍，100倍')+i*0.55,anim:'zoom',sfx:'pop',noShadow:true}));
+TAG('每一级，卡点都不一样',LX+620,ZL-60,{y:2250,t0:L('每一级，卡住你的'),t1:L('2倍，卡在工具和习惯')-0.3,fs:60,noShadow:true});
+cam(L('每一级，卡住你的')-0.2,LX+520,ZL-2800,{d:1.6,h:1250,hor:330});
+// 2x
+const MK0=ELS.length;
+cam(L('2倍，卡在工具和习惯')-0.4,300,ZL-1150,{d:1.2,h:520,hor:350});
+P('G20',420,ZL-60,520,{y:RUNG[0],t0:L('2倍，卡在工具和习惯'),anim:'flip'});
+TAG('2×：工具和习惯',420,ZL-90,{y:RUNG[0]+420,t1:L('5倍，卡在流程')-0.2,t0:L('2倍，卡在工具和习惯')+0.3,fs:52,noShadow:true});
+P('G01',840,ZL-120,300,{y:0,t0:L('换个顺手的AI')});
+FE('sparkles',840,ZL-140,110,{y:320,t0:L('换个顺手的AI')+0.4});
+// 5x
+cam(L('5倍，卡在流程')-0.4,300,ZL-1150,{d:1.1,h:560+RUNG[1],hor:350});
+P('G32',260,ZL-60,440,{y:RUNG[1],t0:L('5倍，卡在流程'),anim:'drop',noShadow:true});
+P('G33',700,ZL-60,300,{y:RUNG[1],t0:L('5倍，卡在流程')+0.3,anim:'drop',noShadow:true});
+TAG('5×：流程',460,ZL-90,{y:RUNG[1]+470,t1:L('10倍，卡在验证')-0.2,t0:L('5倍，卡在流程')+0.4,fs:52,noShadow:true});
+P('G34',-120,ZL-80,220,{y:RUNG[1]+60,t0:L('开始拖后腿'),anim:'pop',noShadow:true});
+// 10x
+cam(L('10倍，卡在验证')-0.4,300,ZL-1150,{d:1.1,h:560+RUNG[2],hor:350});
+P('G22',380,ZL-60,560,{y:RUNG[2],t0:L('10倍，卡在验证'),anim:'drop',noShadow:true});
+TAG('10×：验证',380,ZL-90,{y:RUNG[2]+480,t1:L('100倍，卡在决策')-0.2,t0:L('10倍，卡在验证')+0.4,fs:52,noShadow:true});
+DOG('M06',820,ZL-100,300,{y:RUNG[2],t0:L('你一周都检查不完'),noShadow:true});
+// deepseek demo (truck right on the same rung)
+cam(L('同样的目标，我又交给')-0.4,2300,ZL-1150,{d:1.0,h:560+RUNG[2],hor:350});
+REC('r03',2120,ZL,880,640,{y:RUNG[2]-40,t0:L('同样的目标，我又交给'),n:567,noShadow:true,segs:[[L('同样的目标，我又交给'),22,8],[L('上千行代码'),40,180]]});
+NUM(2800,ZL-60,L('上千行代码'),L('上千行代码')+2.2,k=>Math.round(1000*k)+'+ 行',{y:RUNG[2]+460,fs:130,noShadow:true});
+cam(L('一打开——')-0.2,3500,ZL-1100,{d:0.6,h:560+RUNG[2],hor:350});
+SHOT('shots/ds_broken.png',3500,ZL+50,760,620,{y:RUNG[2]-60,t0:L('一打开——'),title:'DeepSeek 生成的网页 · 打开后',iw:760,anim:'zoom',noShadow:true});
+FE('cross_mark',3260,ZL,120,{y:RUNG[2]+330,t0:L('按钮不动')+0.1,anim:'stamp',sfx:'stamp',noShadow:true});
+FE('cross_mark',3640,ZL,120,{y:RUNG[2]+150,t0:L('按钮不动')+0.8,anim:'stamp',sfx:'stamp',noShadow:true});
+shake(L('按钮不动')+0.15,6);
+const code=CARD(`<div style="font:24px/1.55 ui-monospace,Menlo,monospace;white-space:pre;color:#3B2A20"><span class="mut">527</span>  if (cat === '餐饮') gradient...;
+<span class="mut">528</span>  <span style="background:rgba(200,67,58,.18)">else</span> if (cat === '交通') ...;
+<span class="mut">   </span>  <span style="color:#C8433A;font-weight:900">SyntaxError: Unexpected token 'else'</span></div>`,4050,ZL-20,760,{y:RUNG[2]+100,t0:L('就差一个大括号')-0.1,anim:'flip',noShadow:true});
+BIG('{ }',4100,ZL-60,{y:RUNG[2]+420,fs:160,color:'var(--red)',t0:L('就差一个大括号')+0.6,anim:'stamp',sfx:'stamp',noShadow:true});
+cam(L('就差一个大括号')-0.25,3850,ZL-1150,{d:0.6,h:560+RUNG[2],hor:350});
+cam(L('快，不等于对')-0.3,3800,ZL-1500,{d:0.7,h:560+RUNG[2],hor:350});
+STAMP('快 ≠ 对',3900,ZL-200,{y:RUNG[2]+60,t0:L('快，不等于对'),fs:120,r:-6,noShadow:true}); shake(L('快，不等于对')+0.05,10);
+// 100x
+cam(L('100倍，卡在决策')-0.4,300,ZL-1150,{d:1.4,h:560+RUNG[3],hor:350});
+P('G24',300,ZL-60,480,{y:RUNG[3],t0:L('100倍，卡在决策'),anim:'flip',noShadow:true});
+TAG('100×：决策',300,ZL-90,{y:RUNG[3]+500,t1:L('最常见的情况是')-0.1,t0:L('100倍，卡在决策')+0.4,fs:52,noShadow:true});
+DOG('M05',780,ZL-90,300,{y:RUNG[3],t0:L('活儿不缺了'),noShadow:true});
+STAMP('拍板',760,ZL-120,{y:RUNG[3]+400,t0:L('缺的是你拍板')+0.6,fs:88,r:8,noShadow:true});
+// pull back: you are at 2x thinking you're at 10x
+{ const tPB=L('最常见的情况是')-0.1; for(let i=MK0;i<ELS.length;i++) ELS[i].t1=Math.min(ELS[i].t1,tPB); }
+cam(L('最常见的情况是')-0.3,LX+620,ZL-1900,{d:1.4,h:820,hor:350});
+DOG('M09',LX+380,ZL-120,360,{y:RUNG[0],t0:L('人在2倍'),noShadow:true});
+E(`<div class="paper pad" style="border-radius:40px;font:900 80px Smiley;white-space:nowrap">我在 <span style="color:var(--red)">10×</span> 了吧？</div>`,{x:LX+700,z:ZL-140,y:RUNG[0]+470,t0:L('却以为自己在10倍'),anim:'pop',sfx:'pop',noShadow:true});
+P('G25',LX+520,ZL-160,420,{y:RUNG[2]-10,t0:L('10倍真正需要的东西'),anim:'drop',noShadow:true});
+TAG('验证体系',LX+520,ZL-170,{y:RUNG[2]+330,t0:L('验证体系'),fs:60,anim:'stamp',sfx:'stamp',noShadow:true});
+SWEEP(ELS[ELS.length-1],L('验证体系')+0.3);
+DOG('M10',LX+300,ZL-200,300,{y:RUNG[1],t0:L('梯子可以跳级'),anim:'slideL',sfx:'whoosh',noShadow:true});
+STAMP('检查不能跳过',LX+760,ZL-260,{y:RUNG[2]+260,t0:L('但检查，不能跳过')+0.2,fs:90,r:-5,noShadow:true}); shake(L('但检查，不能跳过')+0.25,8);
+
+// ---------- CHAPTER 03: divide by 30 ----------
+const S3=L('给你一个小练习');
+const Z3=48000; cam(S3-0.35,0,Z3-1150,{d:1.5,h:520,hor:350});
+chapter(S3,'03','“除以 30”的练习','');
+P('G26',-420,Z3,640,{t0:L('拿出你手上最大的项目')});
+TAG('你最大的项目',-420,Z3-40,{y:470,t0:L('拿出你手上最大的项目')+0.4});
+DOG('M11',480,Z3,360,{t0:L('你估计要多久')});
+BIG('3 个月',140,Z3-80,{y:640,fs:120,t0:L('三个月？'),color:'var(--ink)'});
+BIG('÷ 30',140,Z3-90,{y:480,fs:150,t0:L('好，除以30')+0.25,color:'var(--red)',anim:'stamp',sfx:'stamp'}); shake(L('好，除以30')+0.3,7);
+go(L('三天。')-0.25,0,Z3+1500,{d:0.6});
+P('G27',-80,Z3+1500,520,{t0:L('三天。')-0.15,anim:'pop'});
+FLUTTER(-60,Z3+1480,420,L('三天。'),L('三天。')+1.4,{n:12,w:120});
+BIG('3 天',420,Z3+1460,{y:300,fs:200,t0:L('三天。')+0.1,color:'var(--red)',anim:'stamp',sfx:'stamp'});
+DOG('M08',-520,Z3+1480,320,{t0:L('先别说不可能')});
+// recorded exercise
+const Z3b=51000; go(L('问自己一句')-0.35,-120,Z3b);
+REC('r04',-120,Z3b,740,640,{y:60,t0:L('问自己一句'),n:654,title:'DeepSeek · 除以 30 练习',segs:[[L('问自己一句'),10,10],[L('三天做完，得满足什么'),45,30],[L('把答案全列出来'),110,95]]});
+CARD(`<div class="h" style="font-size:42px">三天做完，得满足什么？</div>`,560,Z3b-60,520,{y:620,t0:L('三天做完，得满足什么'),anim:'flip'});
+DOG('M11',640,Z3b-40,300,{t0:L('把答案全列出来'),flip:true});
+// three bins
+const Z3c=53600; go(L('你会发现，障碍分三类')-0.35,0,Z3c);
+P('G28',0,Z3c,840,{t0:L('你会发现，障碍分三类')});
+[['真障碍','#C8433A'],['假障碍','#C48E1C'],['缺验证','#5B8DEF']].forEach(([s,c],i)=>CHIP(s,c,-280+i*280,Z3c-60,{y:520,t0:L('你会发现，障碍分三类')+0.4+i*0.3,fs:44,anim:'flip'}));
+// bin 1
+const Z3d=56000; go(L('第一类，真障碍')-0.35,0,Z3d);
+TAG('① 真障碍',0,Z3d-60,{y:660,t0:L('第一类，真障碍'),fs:56});
+P('G29',-380,Z3d,460,{t0:L('比如安全审查')});
+P('G30',300,Z3d,440,{t0:L('合同签字'),anim:'flip'});
+P('G34',0,Z3d-60,220,{t0:L('它们确实要时间'),anim:'pop'});
+FE('rocket',380,Z3d-100,160,{y:420,t0:L('那就今天启动'),anim:'zoom',sfx:'whoosh'});
+STAMP('今天就启动',-60,Z3d-120,{y:160,t0:L('那就今天启动')+0.3,fs:76,r:-6});
+// bin 2
+const Z3e=58600; go(L('第二类，老时代的假障碍')-0.35,0,Z3e);
+TAG('② 老时代的假障碍',0,Z3e-60,{y:660,t0:L('第二类，老时代的假障碍'),fs:56});
+P('G31',-460,Z3e,520,{t0:L('每周一次的评审会')});
+P('G32',60,Z3e,380,{t0:L('三层审批'),anim:'drop'});
+P('G33',440,Z3e,260,{t0:L('排期等资源'),anim:'drop'});
+P('G12',-120,Z3e-80,300,{y:0,t0:L('是为慢速开发设计的'),anim:'slideR'});
+// meeting vs work bars
+go(L('人写一个月')-0.35,0,Z3e+1600);
+const bars=(lab,wk,mt,y,t0,col)=>{ E(`<div style="display:flex;align-items:center;gap:18px"><div class="h" style="font-size:58px;width:260px;text-align:right">${lab}</div><div class="bw" style="height:84px;width:0;background:${col};border-radius:10px"></div><div class="bm" style="height:84px;width:0;background:#C8433A;border-radius:10px"></div></div>`,{x:0,z:Z3e+1600,y,t0,anim:'fade',sfx:'sweep'}).f=(t,el)=>{ const k=EASE.out(clamp((t-t0)/0.8,0,1)); el.querySelector('.bw').style.width=wk*k+'px'; el.querySelector('.bm').style.width=mt*clamp((t-t0-0.6)/0.6,0,1)+'px'; }; };
+bars('人干活',900,40,470,L('人写一个月'),'#2F8C88');
+CHIP('开个会','#C8433A',600,Z3e+1580,{y:600,t0:L('开个会不算慢'),fs:34});
+bars('AI 干活',30,420,270,L('AI写一小时'),'#E8664A');
+STAMP('最慢的一环',260,Z3e+1560,{y:170,t0:L('这个会就成了')+0.6,fs:76,r:6}); shake(L('这个会就成了')+0.65,7);
+// bin 3
+const Z3f=62000; go(L('第三类，缺失的验证')-0.35,0,Z3f);
+TAG('③ 缺失的验证',0,Z3f-60,{y:660,t0:L('第三类，缺失的验证'),fs:56});
+P('G35',-420,Z3f,520,{t0:L('没有自动测试')});
+P('G36',360,Z3f,500,{t0:L('没有对照样例')});
+FE('cross_mark',-420,Z3f-40,110,{y:560,t0:L('没有自动测试')+0.4,anim:'stamp',sfx:'stamp'});
+FE('cross_mark',360,Z3f-40,110,{y:520,t0:L('没有对照样例')+0.4,anim:'stamp',sfx:'stamp'});
+P('G01',0,Z3f-120,300,{t0:L('AI做得再快'),anim:'slideL'});
+go(L('这一类，就是你下一步')-0.3,-120,Z3f,{d:0.6,back:1000});
+STAMP('下一步要建的',-60,Z3f-160,{y:300,t0:L('这一类，就是你下一步')+0.4,fs:80,r:-5}); shake(L('这一类，就是你下一步')+0.45,7);
+BURST(-60,Z3f-160,380,L('这一类，就是你下一步')+0.45,{n:24});
+
+// ---------- EMPIRE STATE ----------
+const tE=L('1930年，纽约');
+PAINT('F03',tE,L('钢架一周长')-0.02,{s0:1.0,s1:1.12,org:'60% 40%',iris:'50% 50%'}); ev(tE,'whoosh',{g:.6});
+OVE(`<div class="tagp" style="font-size:52px">1930 · 纽约</div>`,330,130,{t0:tE+0.15,t1:L('钢架一周长')-0.02,anim:'stamp',sfx:'stamp',bias:900});
+OVE(`<div style="padding:12px;background:#fff;box-shadow:0 12px 30px rgba(40,20,0,.45);transform:rotate(-4deg)"><img src="assets/cite/esb1.jpg" style="width:330px;display:block;filter:sepia(.35)"><div style="font-size:18px;color:#7A6656;margin-top:6px">帝国大厦施工 · 1930 · 美国国会图书馆</div></div>`,1600,560,{t0:L('帝国大厦动工')+0.1,t1:L('钢架一周长')-0.02,anim:'drop',sfx:'paper',bias:920});
+const fl=OVE(`<div style="text-align:center"><div class="sm big" style="font-size:180px;color:#FFE3A3;text-shadow:0 6px 24px rgba(60,30,10,.7)"><span>0</span> 层</div></div>`,420,330,{t0:L('一百零二层'),t1:L('钢架一周长')-0.02,anim:'zoom',sfx:'pop',bias:930});
+fl.f=(t,el)=>{ el.querySelector('span').textContent=Math.round(102*EASE.out(clamp((t-L('一百零二层'))/1.0,0,1))); }; for(let i=0;i<8;i++) ev(L('一百零二层')+i*0.12,'tick',{g:.6});
+OVE(`<div class="tagp" style="font-size:60px">13 个月 · 开放</div>`,420,520,{t0:L('十三个月后'),t1:L('钢架一周长')-0.02,anim:'flip',sfx:'paper',bias:940});
+// crane station
+const ZE=66000; hold(L('钢架一周长'),0,ZE,{h:560,drift:[0,30]});
+P('G37',-380,ZE,640,{t0:L('钢架一周长')-0.02,anim:'none',sfx:null});
+for(let i=0;i<9;i++){ const t0=L('钢架一周长')+0.15+i*0.22; E(`<div style="width:300px;height:56px;background:linear-gradient(#C8433A,#9E2F28);border-radius:4px;border:4px solid #7A2520;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)"></div>`,{x:360,z:ZE,y:i*62,t0,anim:'drop',sfx:i%2?null:'thump',sg:.7}); }
+BIG('4.5 层 / 周',380,ZE-40,{y:620,fs:96,t0:L('钢架一周长')+0.6,color:'var(--red)'});
+go(L('材料按天算好')-0.3,0,ZE+1500,{d:0.8});
+P('G23',-360,ZE+1500,600,{t0:L('材料按天算好')});
+const sched=CARD(`<div class="h" style="font-size:40px;margin-bottom:10px">今日到货</div>${[['钢梁','08:00'],['水泥','10:00'],['砖块','13:00']].map(([a,b])=>`<div style="display:flex;justify-content:space-between;font-size:36px;font-weight:800;margin:6px 0"><span>${a}</span><span class="mut">${b}</span><span class="tk" style="color:#2F8C88;opacity:0">✔</span></div>`).join('')}`,380,ZE+1480,440,{y:200,t0:L('材料按天算好')+0.2,anim:'flip'});
+sched.f=(t,el)=>{ el.querySelectorAll('.tk').forEach((m,i)=>{ m.style.opacity=t>L('准时送到工地')+i*0.35?1:0; }); }; [0,1,2].forEach(i=>ev(L('准时送到工地')+i*0.35,'tick',{g:1}));
+go(L('靠的不是工人拼命')-0.3,0,ZE+3000,{d:0.8});
+CARD(`<div class="h" style="font-size:84px;white-space:nowrap">工人拼命 💦</div>`,-280,ZE+2950,520,{y:470,t0:L('靠的不是工人拼命'),anim:'flip'});
+STRIKE(-280,ZE+2940,540,520,L('靠的不是工人拼命')+0.6);
+P('G26',-260,ZE+3000,560,{t0:L('是整个计划')});
+STAMP('为速度而设计',220,ZE+2920,{y:260,t0:L('就为速度而设计')+0.2,fs:96,r:-5}); shake(L('就为速度而设计')+0.25,9);
+DOG('M11',560,ZE+2960,320,{t0:L('是整个计划')});
+// ---------- RECAP: pull back over the whole road ----------
+const tW=L('所以，记住这四步');
+CAM.push({t:tW-0.2,x:0,z:72000,h:2600,hor:210,d:2.6,e:'io',fogN:6000,fogF:80000});
+ev(tW,'whoosh',{g:.8});
+OVE(`<div class="paper pad" style="width:900px;text-align:center"><div class="sm" style="font-size:72px">记住这 <span style="color:var(--red)">4</span> 步</div></div>`,960,150,{t0:tW,t1:L('卡住你的，不是Agent')-0.05,anim:'zoom',sfx:'pop'});
+const RC=[['一个大目标','一个大目标'],['护栏 + 终点线','护栏加终点线'],['别替它拆步骤','别替它拆步骤'],['除以 30，列出障碍','除以30，列出障碍']];
+RC.forEach(([s,k],i)=>{ const t0=L(k); const p=OVE(`<div style="display:flex;align-items:center;gap:20px">${torn(`<span style="display:inline-block;width:68px;height:68px;border:6px solid var(--ink);border-radius:12px;vertical-align:-10px;margin-right:20px;position:relative;background:#fff"><svg width="68" height="68" viewBox="0 0 62 62" style="position:absolute;left:-6px;top:-6px"><path class="ck" d="M12 32 L26 46 L52 14" stroke="#C8433A" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="pen" src="assets/fe/pencil.png" style="position:absolute;width:90px;left:0;top:0;opacity:0;z-index:3"></span>${s}`,62,{r:[-1.5,1,-1,1.5][i]})}</div>`,960,330+i*150,{t0:t0-0.15,t1:L('卡住你的，不是Agent')-0.05,anim:'slideL',sfx:'paper'});
+  const tk=t0+0.35; draw(p,'.ck',tk,tk+0.3); ev(tk+0.1,'tick',{g:1.2});
+  const of=p.f; p.f=(t,el)=>{ of&&of(t,el); const pen=el.querySelector('.pen'); const P2=[[12,32],[26,46],[52,14]]; let x,y; const k=(t-tk)/0.3;
+    if(k<0){ const a=clamp((t-(tk-0.3))/0.3,0,1); x=lerp(170,P2[0][0],EASE.out(a)); y=lerp(-130,P2[0][1],EASE.out(a)); }
+    else if(k<0.35){ const a=k/0.35; x=lerp(P2[0][0],P2[1][0],a); y=lerp(P2[0][1],P2[1][1],a); }
+    else if(k<1){ const a=(k-0.35)/0.65; x=lerp(P2[1][0],P2[2][0],a); y=lerp(P2[1][1],P2[2][1],a); }
+    else { const a=clamp((t-tk-0.3)/0.3,0,1); x=lerp(P2[2][0],190,EASE.in(a)); y=lerp(P2[2][1],-150,EASE.in(a)); }
+    pen.style.left=(x-8)+'px'; pen.style.top=(y-80)+'px'; pen.style.opacity=(t>tk-0.3&&t<tk+0.62)?1:0; }; });
+// ---------- ENDING: painting + golden line ----------
+const tF=L('卡住你的，不是Agent');
+PAINT('F04',tF,END+0.9,{s0:1.0,s1:1.1,org:'50% 60%',iris:'50% 55%'}); ev(tF,'whoosh',{g:.5});
+const q1=OVE(`<div class="tagp" style="font-size:60px">卡住你的，不是 token</div>`,960,130,{t0:tF+0.1,t1:END+0.9,anim:'blurin',sfx:'pop',bias:950});
+const q2=OVE(`<div class="sm" style="font-size:170px;color:#FFD37A;-webkit-text-stroke:5px #6B3A1A;paint-order:stroke fill;text-shadow:0 8px 26px rgba(60,30,10,.55);white-space:nowrap;position:relative;padding:0 20px">是你的能力</div>`,960,300,{t0:L('这，才是你的能力')-0.05,t1:END+0.9,anim:'stamp',sfx:'stamp',bias:960});
+SWEEP(q2,L('这，才是你的能力')+0.45,{d:0.9});
+OVE(`<div class="tagp" style="font-size:44px">敢交多大的目标 · 能验多大的结果</div>`,960,455,{t0:L('是你敢交给它多大'),t1:END+0.9,anim:'rise',sfx:'paper',bias:955});
+// sources
+const SRC_T=END+1.0;
+OVE(`<div class="paper" style="width:1300px;padding:40px 56px"><div class="sm" style="font-size:52px;margin-bottom:16px">资料来源</div><div style="font-size:27px;line-height:1.75;color:var(--ink2)">Addy Osmani · Your Ambition is your Agent's Bottleneck · X (2026-12-02)<br>METR · Measuring AI Ability to Complete Long Tasks (2025) · Task-Completion Time Horizons 页面（CC BY 4.0）<br>Empire State Building 官网历史页 · 施工老照片：美国国会图书馆（1930）<br>实测：豆包网页版、DeepSeek 网页版（2026-12-03）</div></div>`,960,540,{t0:SRC_T,anim:'blurin',bias:990,sfx:'paper'});
+OVE(`<div style="width:1920px;height:1080px;background:var(--sky)"></div>`,960,540,{t0:SRC_T-0.02,anim:'fade',bias:980});
+for(let i=0;i<CHAP.length-1;i++) CHAP[i].t1=CHAP[i+1].t0-0.05; CHAP[CHAP.length-1].t1=L('1930年，纽约')-0.05;
+
+// ======================= per-frame render =======================
+CAM.sort((a,b)=>a.t-b.t);
+for(let i=1;i<CAM.length;i++){ const a=CAM[i-1],b=CAM[i]; if(b.d>0.5&&(Math.abs(b.x-a.x)>500||Math.abs(b.z-a.z)>800||Math.abs(b.h-a.h)>500)) ev(b.t+b.d*0.35,'whoosh',{g:Math.abs(b.z-a.z)>1500?.7:.5}); }
+const subEl=document.getElementById('sub'), subzh=document.getElementById('subzh');
+let lastBlur=-1;
+const CAMDIV=document.getElementById('cam');
+function render(t){
+  const c=camAt(t), c2=camAt(t+1/30);
+  drawGround(c);
+  const p1=proj(c,c.x,c.h-520,c.z+1100), p2=proj(c2,c.x,c.h-520,c.z+1100); let v=0; if(p1&&p2){ v=Math.hypot(p2.sx-p1.sx,p2.sy-p1.sy); }
+  v=Math.max(v,Math.abs(c2.h-c.h)*0.9);
+  const bl=Math.round(clamp((v-12)/10,0,2.5)*2)/2; if(bl!==lastBlur){ W.style.filter=bl>0?`blur(${bl}px)`:'none'; G.style.filter=bl>0?`blur(${bl*0.7}px)`:'none'; lastBlur=bl; }
+  // shake
+  let sx0=0,sy0=0; for(const [ts,a] of SHAKE){ const u=t-ts; if(u>=0&&u<0.32){ const e=a*Math.exp(-u*12); sx0+=e*Math.sin(u*90); sy0+=e*Math.cos(u*77); } }
+  CAMDIV.style.transform=(sx0||sy0)?`translate(${sx0.toFixed(1)}px,${sy0.toFixed(1)}px) scale(1.01)`:'';
+  const SH=[];
+  for(const p of ELS){
+    const st=animState(p,t);
+    if(!st){ if(p.el.style.display!=='none') p.el.style.display='none'; if(!p.custom) continue; else { if(p.f&&t>=p.t0-0.01&&t<=p.t1+0.4) p.f(t,p.el); continue; } }
+    if(p.f) p.f(t,p.el);
+    p.el.style.display='';
+    if(p.custom){ p.el.style.zIndex=5000+p.bias; continue; }
+    if(p.w===undefined){ p.w=p.el.offsetWidth; p.h=p.el.offsetHeight; }
+    let sx,sy,s,dz=0,fogA=1,dof=0;
+    if(p.ov){ s=1; sx=p.x-p.w/2; sy=p.y-p.h/2; p.inn.style.transformOrigin='50% 50%'; }
+    else{ const q=proj(c,p.x,p.y,p.z); if(!q||q.dz<220){ p.el.style.display='none'; continue; } s=q.s; dz=q.dz; sx=q.sx-p.w*s/2; sy=q.sy-p.h*s;
+      if(sx>1920+200||sx+p.w*s<-200||sy>1180||sy+p.h*s<-200){ p.el.style.display='none'; continue; }
+      fogA=1-clamp((dz-c.fogN)/(c.fogF-c.fogN),0,0.88); if(dz<420) fogA*=clamp((dz-220)/200,0,1);
+      if(c.fogF<9000) dof=clamp((dz-2300)/2200,0,1)*2.2; }
+    p.el.style.transform=`translate(${sx}px,${sy}px) scale(${s})`;
+    p.el.style.zIndex=p.ov?(5000+p.bias):Math.max(1,Math.round(4000-dz/20+p.bias));
+    p.inn.style.transform=`translate(${st.dx}px,${st.dy}px) rotate(${st.rot}deg) scale(${st.sc})`+(st.ry?` perspective(900px) rotateY(${st.ry}deg)`:'');
+    p.inn.style.opacity=st.op*fogA;
+    const fb=st.blur+dof; p.inn.style.filter=fb>0.3?`blur(${fb.toFixed(1)}px)`:'';
+    p.inn.style.clipPath=st.clip||'';
+    if(!p.ov&&p.y<5&&!p.noShadow&&s>0.05) SH.push([sx+p.w*s/2,sy+p.h*s,p.w*s*0.40,Math.max(3,16*s),st.op*fogA]);
+  }
+  for(const [x,y,rx,ry,a] of SH){ const g=gx.createRadialGradient(x,y,0,x,y,rx); g.addColorStop(0,`rgba(110,80,50,${0.28*a})`); g.addColorStop(1,'rgba(110,80,50,0)'); gx.save(); gx.translate(x,y); gx.scale(1,ry/rx); gx.translate(-x,-y); gx.fillStyle=g; gx.beginPath(); gx.arc(x,y,rx,0,Math.PI*2); gx.fill(); gx.restore(); }
+  const ln=LINES.find(l=>t>=l.t0&&t<l.t1+0.02);
+  const show=ln&&ln.sec!=='title'&&t<SRC_T;
+  subEl.style.display=show?'block':'none';
+  if(show){ subzh.textContent=ln.zh_disp; subEl.style.opacity=clamp((t-ln.t0)/0.1,0,1); }
+}
+for(const p of ELS){ p.el.inn=p.inn; }
+window.render=render; window.EV=EV;
+document.fonts.load('40px Smiley').then(()=>document.fonts.ready).then(()=>{ const imgs=[...document.images]; Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))).then(()=>{ render(0); window.READY=true; }); });
+</script>
+</body></html>
