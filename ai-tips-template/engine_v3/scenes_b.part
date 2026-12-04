@@ -1,0 +1,271 @@
+// ======================= SCENES ep03 =======================
+const END=LINES[LINES.length-1].t1; const DUR=END+3.6; window.DUR=DUR;
+const tT0=LINES.find(l=>l.sec==='title').t0, tT1=LINES.find(l=>l.sec==='title').t1;
+const LS=s=>L(s), LT=s=>LE(s);
+const C_COR='var(--coral)', C_TEAL='var(--teal)', C_MUS='var(--mustard-d)', C_RED='var(--red)', C_GRN='var(--green)';
+
+// ---------- OPENING ----------
+CLIPF('M16_track_start_alive',0,LS('一套马具')-0.02,{s0:1.0,s1:1.12});
+OVE(`<div class="cin">${torn('同一个模型',96,{r:-1.5})}</div>`,960,330,{t0:0.08,t1:LS('一套马具')-0.05,anim:'zoom',bias:700,sfx:'paper'});
+OVE(`<span class="chip" style="background:var(--teal);font-size:44px">SWE-bench Pro · 同一项代码修复测试</span>`,960,520,{t0:LS('参加同一项')+0.1,t1:LS('一套马具')-0.05,anim:'slideR',bias:700,sfx:'whoosh'});
+const S0=0;
+cam(LS('一套马具')-0.01,-430,S0-1000,{d:0,h:560,hor:350}); CAM[CAM.length-1].drift=[18,30];
+cam(LS('换一套马具'),430,S0-1000,{d:0.8,h:560,hor:350}); CAM[CAM.length-1].drift=[18,30];
+cam(LS('马还是那匹马'),0,S0-1500,{d:0.9,h:640,hor:330});
+cam(LS('成绩差了'),0,S0-1250,{d:0.7,h:600,hor:330});
+{ const t1=LS('一套马具'), t2=LS('换一套马具');
+  const hL=P('H05',-560,S0+80,480,{t0:t1,idle:'bob',sfx:'thump'});
+  const gL=P('H11',-560,S0+70,380,{y:300,t0:t1+0.35,anim:'drop',idle:'sway'}); hit(hL,t1+0.81,'press',1.2);
+  CHIP('SEAL 标准马具','#8C8C84',-560,S0+40,{y:540,t0:t1+0.5,fs:34});
+  const sb=P('G02',-30,S0+260,300,{t0:t1+0.15,idle:null,sfx:'thump'});
+  NUM(-560,S0-10,t1+0.9,t1+2.2,k=>(45.9*k).toFixed(1)+'%',{y:690,fs:130,color:'#6E6A60',bias:200});
+  const hR=MV('M01_horse_gallop',560,S0+80,520,{t0:t2,sfx:'thump'});
+  const gR=P('H07',560,S0+60,280,{y:330,t0:t2+0.3,anim:'drop',idle:'sway'});
+  CHIP('Claude Code 马具',C_COR,560,S0+40,{y:560,t0:t2+0.5,fs:34});
+  NUM(560,S0-10,t2+0.8,t2+2.1,k=>(55.4*k).toFixed(1)+'%',{y:700,fs:130,color:'var(--red)',bias:200});
+  const tm=LS('马还是那匹马');
+  CHIP('同一个模型：Claude Opus 4.5','var(--green)',0,S0-40,{y:900,t0:tm+0.1,fs:40});
+  BIG('=',0,S0+20,{y:420,t0:tm+0.5,fs:170,color:'var(--ink)'});
+  const tx=LS('马具一换'); hit(gL,tx+0.05,'kick',1.3); hit(gR,tx+0.25,'kick',1.3); ARROW(-200,S0-20,560,420,tx+0.1,{bend:-60,col:'var(--red)'});
+  const tc=LS('成绩差了'); STAMP('相差 9.5 个百分点',0,S0-60,{y:200,t0:tc+0.15,fs:72,r:-5}); shake(tc+0.2,9); hit(hR,tc+0.2,'hop',0.8);
+  BURST(0,S0-60,300,tc+0.2,{n:26,sp:700});
+}
+// ---------- TITLE ----------
+CLIPF('M20_finish_alive',tT0-0.02,tT1+0.05,{dark:0.62,s0:1.08,s1:1.0});
+const ttl=OVE(`<div style="width:1920px;height:940px;display:flex;align-items:center;justify-content:center"><div class="cin" style="text-align:center"><div style="display:inline-block">${torn('同一个模型',104,{r:-1.2})}</div><br><div style="margin-top:20px;display:inline-block" class="t2">${torn('为什么别人的 <span style="color:var(--red)">Agent</span> 就是更好用？',92,{r:1})}</div></div></div>`,0,0,{t0:tT0,t1:tT1+0.05,anim:'none',bias:900}); ttl.custom=true;
+ttl.f=(t,el)=>{ const u=t-tT0; el.style.transform='translate(0px,0px)'; el.querySelector('.cin').style.transform=`scale(${0.7+0.3*spring(u*1.1,0.55,14)})`; const t2=el.querySelector('.t2'); t2.style.transform=`scale(${u<0.8?0:0.6+0.4*spring((u-0.8)*1.1,0.5,15)})`; el.style.opacity=clamp(u*6,0,1)*(t>tT1?1-clamp((t-tT1)/0.2,0,1):1); el.style.display=(t<tT0||t>tT1+0.3)?'none':''; };
+ev(tT0+0.05,'paper',{g:1.2}); ev(tT0+0.85,'stamp',{g:.9}); shake(tT0+0.9,8);
+{ const tp=OVE(`<img src="assets/props/${PROPS.H09}.png" style="width:150px">`,1640,200,{t0:tT0+1.3,t1:tT1,anim:'drop',bias:950,sfx:'coin'}); }
+// ---------- TOC ----------
+const tc0=LS('这期讲清楚');
+CLIPF('M17_workshop_alive',tc0-0.02,LS('很多人以为')-0.02,{dark:0.55,s0:1.0,s1:1.12});
+OVE(`<div class="sm" style="font-size:64px;color:#FFF5E0;white-space:nowrap">这期讲清楚四件事</div>`,960,150,{t0:tc0+0.05,t1:LS('很多人以为')-0.05,anim:'blurin',bias:700,sfx:'whoosh'});
+[['一，','Agent 到底是什么','H05'],['二，','第一件马具：说明书','H06'],['三，','第二件马具：工具别贪多','H07'],['四，','第三件马具：让它自己检查','H08']].forEach(([k,txt,ic],i)=>{ const t=LS(k); const y=300+i*165;
+  OVE(`<div>${torn(txt,62,{no:'0'+(i+1),r:i%2?1.2:-1.2})}</div>`,880,y,{t0:t,t1:LS('很多人以为')-0.05,anim:i%2?'slideL':'slideR',bias:700,sfx:'paper'});
+  const ico=OVE(`<img src="assets/props/${PROPS[ic]}.png" style="width:150px">`,1520,y,{t0:t+0.25,t1:LS('很多人以为')-0.05,anim:'drop',bias:720,sfx:'thump'}); hit(ico,t+0.9,'sway',0.8); hit(ico,t+1.9,'hop',0.6); });
+
+// ---------- 01 Agent 到底是什么 (workshop on the infield) ----------
+const WS=6000;
+chapter(LS('很多人以为')+0.02,'01','Agent 到底是什么','');
+cam(LS('很多人以为'),0,WS-1150,{d:0,h:600,hor:340}); CAM[CAM.length-1].drift=[0,40];
+cam(LS('LangChain 有个说法'),330,WS-1150,{d:0.8,h:600,hor:340});
+cam(LS('就都算 harness'),0,WS-1300,{d:0.8,h:640,hor:330});
+cam(LS('harness 这个词'),-160,WS-1250,{d:0.8,h:600,hor:340});
+cam(LS('模型是一匹千里马'),60,WS-950,{d:0.7,h:560,hor:350});
+cam(LS('缰绳、鞍袋、镜子'),0,WS-1250,{d:0.8,h:600,hor:340});
+cam(LS('配上马具，它才能'),420,WS-1150,{d:0.8,h:600,hor:340});
+{ const _m=ELS.length;
+{ const t0=LS('很多人以为');
+  const bench=P('G07',-640,WS+260,520,{t0:t0+0.2,t1:LS('harness 这个词'),idle:null});
+  const hs=P('H05',0,WS+60,640,{t0:t0+0.1,t1:LS('模型是一匹千里马')+0.02,idle:'bob'});
+  const eq=TXT('Agent ＝ 模型',0,WS+30,{y:720,t0:t0+1.7,t1:LS('就都算 harness'),fs:58});
+  const tn=LS('其实不是'); STRIKE(0,WS+20,770,440,tn+0.05); hit(hs,tn+0.1,'shake',1); hit(eq,tn+0.1,'kick',1.4);
+  const tl=LS('LangChain 有个说法');
+  SHOT('cite/C04_langchain_horse.png',700,WS+120,760,330,{t0:tl+0.05,t1:LS('Agent，等于模型'),title:'LangChain 博客 · The Anatomy of an Agent Harness',iw:760,hls:[[0,0,760,0,LS('只要不是模型本身')+0.1]]});
+  TAG('If you’re not the model, you’re the harness.',700,WS+80,{y:520,t0:LS('只要不是模型本身')+0.1,t1:LS('Agent，等于模型'),fs:34});
+  TAG('不是模型的，都算 harness',700,WS+70,{y:440,t0:LS('就都算 harness')+0.1,t1:LS('Agent，等于模型'),fs:40});
+  // ring of harness pieces around the horse
+  const th=LS('就都算 harness'); const ring=[['H06',-420,520,200],['H08',430,560,150],['G21',-470,140,190],['G17',470,120,220],['G10',0,820,200]];
+  const rp=ring.map(([n,x,y,w],i)=>P(n,x,WS+40,w,{y,t0:th+0.15+i*0.14,t1:LS('harness 这个词')+0.1,anim:'pop',idle:'float',sfx:'pop'}));
+  const tq=LS('Agent，等于模型');
+  const row=[['Agent',C_RED,tq+0.05],['＝','#8C6B4F',tq+0.55],['模型',C_MUS,tq+0.85],['＋','#8C6B4F',tq+1.45],['harness',C_TEAL,tq+1.75]];
+  row.forEach(([s,c,tt],i)=>{ const q=OVE(`<span class="chip" style="background:${c};font-size:70px">${s}</span>`,560+i*200,230,{t0:tt,t1:LS('harness 这个词')+0.2,anim:'pop',sfx:'pop',bias:400}); hit(q,tt+0.4,'press',1); });
+  const tw=LS('harness 这个词');
+  const peg=P('G08',-720,WS+420,620,{t0:tw+0.05,idle:null}); TAG('harness ＝ 马具',-720,WS+380,{y:700,t0:tw+0.5,fs:48});
+  const dg=MV('M04_dog_hammer',640,WS+80,380,{t0:tw+0.3}); for(let k=0;k<4;k++) hit(peg,tw+0.7+k*0.35,'quiet',0.6);
+  const tk=LS('模型是一匹千里马');
+  const gal=MV('M01_horse_gallop',0,WS+60,700,{t0:tk,anim:'none',sfx:null}); ev(tk,'whoosh',{g:.8});
+  TAG('模型 ＝ 千里马',0,WS+30,{y:760,t0:tk+0.4,fs:48,t1:LS('缰绳、鞍袋、镜子')});
+  FLUTTER(-500,WS+100,300,tk+0.2,tk+1.8,{n:6,w:60,style:'background:#E9C9A4;border:none'});
+  const tg=LS('缰绳、鞍袋、镜子'); const gear=[['H06','缰绳',-430,tg+0.05],['H07','鞍袋',30,tg+0.75],['H08','镜子',470,tg+1.5]];
+  gear.forEach(([n,lab,x,tt])=>{ const g=P(n,x,WS-60,n==='H08'?200:260,{y:560,t0:tt,anim:'drop',idle:'sway'}); CHIP(lab,C_COR,x,WS-80,{y:500,t0:tt+0.4,fs:40}); hit(gal,tt+0.46,'press',0.8); });
+  const tr=LS('配上马具，它才能');
+  CLIPW('M19_checkpoint_alive',760,WS+20,720,{t0:tr+0.05,t1:LS('换马具不换马')});
+}
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('换马具不换马')+1.0); } }
+// data wall to the right of the workshop
+const DW=WS+1800;
+cam(LS('换马具不换马'),-900,DW-1150,{d:1.0,h:600,hor:340});
+cam(LS('只把马具改了十轮'),-1050,DW-1000,{d:0.7,h:580,hor:345});
+cam(LS('从百分之六十九点七'),-900,DW-1200,{d:0.7,h:610,hor:338});
+cam(LS('OpenAI 发布新模型时'),900,DW-1150,{d:1.0,h:600,hor:340});
+cam(LS('速度提到了'),900,DW-1000,{d:0.6,h:580,hor:345});
+cam(LS('还有一组测试'),2700,DW-1150,{d:1.0,h:600,hor:340});
+cam(LS('输入量却是对方'),2750,DW-1000,{d:0.6,h:580,hor:345});
+cam(LS('马具不光管跑得'),900,DW-2600,{d:1.1,h:820,hor:300}); CAM[CAM.length-1].drift=[120,160,-20];
+cam(LS('好消息是'),0,WS-1150,{d:1.0,h:600,hor:340});
+{ const _m=ELS.length;
+{ const tq=LS('换马具不换马'); const dgw=MV('M06_dog_worried',-1500,DW+40,330,{t0:tq+0.1,t1:LS('只把马具改了十轮')-0.3});
+  BIG('差别有多大？',-900,DW+60,{y:720,t0:tq+0.5,fs:96,t1:LS('终端任务的通过率')});
+  const tf=LS('有团队固定一个模型'); const h1=P('H05',-380,DW+120,400,{t0:tf+0.05,idle:'bob'}); CHIP('固定：GPT-5.4',C_GRN,-380,DW+60,{y:420,t0:tf+0.4,fs:36});
+  const t10=LS('只把马具改了十轮'); const ham=MV('M04_dog_hammer',-1350,DW+80,360,{t0:t10-0.2,anim:'pop'}); const sd=P('H07',-1000,DW+60,260,{y:120,t0:t10,anim:'drop',idle:null});
+  NUM(-1050,DW+40,t10+0.15,t10+1.7,k=>'第 '+Math.max(1,Math.round(10*k))+' 轮',{y:330,fs:72,color:'var(--ink)'}); for(let k=0;k<10;k++) hit(sd,t10+0.2+k*0.16,'quiet',0.7);
+  const tp=LS('终端任务的通过率'); TAG('Terminal-Bench 2 · pass@1',-900,DW+30,{y:760,t0:tp+0.05,fs:40});
+  const t69=LS('从百分之六十九点七'); NUM(-900,DW-20,t69+0.1,t69+1.9,k=>(69.7+7.3*k).toFixed(1)+'%',{y:560,fs:170,color:'var(--red)',tshow:t69+0.05});
+  STAMP('+7.3',-420,DW-40,{y:620,t0:t69+2.0,fs:80,r:8}); hit(h1,t69+2.0,'hop',0.9);
+  const to=LS('OpenAI 发布新模型时'); const spd=P('G31',900,DW+120,560,{t0:to+0.1,idle:null}); CHIP('GPT-6 Astra',C_GRN,560,DW+60,{y:440,t0:to+0.5,fs:40});
+  const tn=LS('也配了一套新版马具'); const ns=P('H07',1400,DW+60,250,{y:60,t0:tn+0.05,anim:'drop',idle:'sway'}); CHIP('新版 Codex 马具',C_COR,1400,DW+40,{y:380,t0:tn+0.5,fs:34}); SWEEP(ns,tn+0.7);
+  const tw=LS('同一组网页任务'); TAG('Mind2Web 网页任务',900,DW+40,{y:760,t0:tw+0.05,fs:40});
+  const ts=LS('速度提到了');
+  const nd=E(`<img src="assets/props/${PROPS.G30}.png" style="width:60px;display:block">`,{x:900,z:DW+110,y:60,t0:to+0.4,anim:'pop',sfx:null,bias:20}); nd.inn.style.transformOrigin='50% 92%';
+  nd.f=(t,el)=>{ const k=MK.dampedStep(t-ts-0.1,0.45,8); el.querySelector('img').style.transform=`rotate(${-72+130*k}deg)`; el.querySelector('img').style.transformOrigin='50% 92%'; }; ev(ts+0.1,'whoosh',{g:.7});
+  NUM(900,DW+10,ts+0.1,ts+1.3,k=>(1+0.9*k).toFixed(1)+'×',{y:620,fs:150,color:'var(--red)'}); shake(ts+1.3,6);
+  const tm=LS('还有一组测试'); TAG('Terminal-Bench 2.0 · Claude Opus 4.5',2700,DW+40,{y:800,t0:tm+0.1,fs:38});
+  const jar=P('G32',2250,DW+80,300,{t0:tm+0.4,idle:'float'}); const silo=P('G33',3150,DW+120,520,{t0:tm+0.6,t1:LS('输入量却是对方'),idle:null});
+  const tl=LS('分数低的那套马具'); CHIP('Terminus 2 · 57.8%',C_TEAL,2250,DW+30,{y:380,t0:tl+0.1,fs:36}); const cc=CHIP('Claude Code · 52.1%',C_RED,3150,DW+30,{y:640,t0:tl+0.6,fs:36}); hit(cc,tl+1.2,'kick',1.2);
+  const ti=LS('输入量却是对方'); const pour=MV('M14_coins_pour',3150,DW+120,560,{t0:ti,anim:'none',sfx:null}); ev(ti,'coin',{g:1}); for(let k=0;k<8;k++) ev(ti+0.25+k*0.22,'coin',{g:.5});
+  CHIP('390 万 token',C_TEAL,2250,DW+20,{y:-40,t0:ti+0.2,fs:34}); CHIP('2.57 亿 token',C_RED,3150,DW+20,{y:-40,t0:ti+0.5,fs:34});
+  NUM(2700,DW-30,ti+0.3,ti+1.6,k=>'×'+Math.round(1+65*k),{y:560,fs:180,color:'var(--red)'}); shake(ti+1.6,8);
+  const tb=LS('还管跑一趟'); BIG('一趟烧多少 token',900,DW-200,{y:980,t0:tb+0.05,fs:110,t1:LS('好消息是')}); BURST(2700,DW,500,tb+0.3,{n:30,cols:['#E9B23A','#C48E1C','#F6D77A'],shape:'c',sfx:'coin'});
+}
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('好消息是')+0.4); } }
+{ const tgd=LS('好消息是'); const dg2=MV('M03_dog_pull_reins',-420,WS-80,430,{t0:tgd+0.1}); const hz=MV('M01_horse_gallop',260,WS+60,520,{t0:tgd+0.2});
+  const ty=LS('这套马具，你自己'); TXT('这套马具，你自己就能配',100,WS-120,{y:700,t0:ty+0.1,fs:56}); hit(dg2,ty+0.6,'hop',0.8); }
+
+// ---------- 02 说明书 (reins) ----------
+const RT=12000;
+chapter(LS('第一件，是缰绳')+0.02,'02','第一件马具：说明书','');
+cam(LS('第一件，是缰绳'),0,RT-1150,{d:1.1,h:600,hor:340}); CAM[CAM.length-1].drift=[0,40];
+cam(LS('没留说明，每次'),-1550,RT-1050,{d:0.9,h:600,hor:340});
+cam(LS('少交代一句'),-1400,RT-1200,{d:0.7,h:620,hor:334});
+cam(LS('现在不少工具'),0,RT-1200,{d:0.9,h:600,hor:340});
+cam(LS('里面写三样东西'),380,RT-1000,{d:0.8,h:580,hor:345});
+cam(LS('写好放进项目里'),0,RT-1150,{d:0.8,h:600,hor:340});
+cam(LS('我试过'),0,RT-950,{d:0.9,h:580,hor:345});
+cam(LS('做完还自己截了图'),0,RT-950,{d:0.6,h:580,hor:345});
+{ const _m=ELS.length;
+{ const t0=LS('第一件，是缰绳');
+  const reins=P('H06',120,RT+60,420,{t0:t0+0.1,idle:'sway'}); const dgr=MV('M03_dog_pull_reins',-480,RT+40,420,{t0:t0+0.4});
+  const tb=LS('也就是一份说明书'); const sc=P('G11',620,RT+80,300,{y:120,t0:tb+0.05,anim:'unroll',sfx:'paper',idle:'sway'}); hit(reins,tb+0.3,'kick',1);
+  TAG('缰绳 ＝ 说明书',120,RT+30,{y:820,t0:tb+0.5,fs:48,t1:LS('没留说明，每次')+0.5});
+  const tn=LS('没留说明，每次'); const nc=[0,1,2].map(i=>TXT('新对话 '+(i+1),-2000+i*300,RT+60,{y:160+i*20,t0:tn+0.2+i*0.5,fs:54,t1:LS('现在不少工具')}));
+  const tj=LS('你都得从头交代'); const dw=MV('M06_dog_worried',-1100,RT+40,340,{t0:tj+0.1,t1:LS('现在不少工具')}); const stk=P('G14',-1500,RT+120,300,{t0:tj+0.3,idle:'sway',t1:LS('现在不少工具')});
+  const tw=LS('我是谁，在做什么'); const bb=[['我是谁',-1950,560,0],['在做什么',-1550,700,0.9],['有哪些规矩',-1150,580,1.85]].map(([s,x,y,d])=>E(`<div class="paper pad sm" style="font-size:66px;border-radius:30px">${s}</div>`,{x,z:RT+20,y,t0:tw+d,t1:LS('现在不少工具'),anim:'pop',sfx:'pop'}));
+  const tp=LS('少交代一句'); const lost=bb[1]; lost.f=(t,el)=>{ if(t>tp+0.15){ const u=t-tp-0.15; el.querySelector('div').style.transform=`translateY(${900*u*u}px) rotate(${80*u}deg)`; el.style.opacity=1-clamp(u/0.9,0,1);} }; ev(tp+0.2,'whoosh',{g:.6});
+  P('G13',-1300,RT+200,520,{t0:tp+0.5,anim:'fade',idle:null,sfx:null,t1:LS('现在不少工具')});
+  const zig=MV('M01_horse_gallop',-1300,RT+150,360,{t0:tp+0.55,t1:LS('现在不少工具'),sfx:'whoosh'}); zig.f2=zig.f; zig.f=(t,el)=>{ zig.f2(t,el); zig.x=-1300+260*Math.sin((t-tp)*3.2); };
+  const tt=LS('现在不少工具'); const bk=P('G21',0,RT+160,240,{t0:tt+0.1,idle:'float'});
+  const ts=LS('都能存一份项目说明'); TAG('项目说明',0,RT+120,{y:340,t0:ts+0.1,fs:46});
+  FILE('CLAUDE.md','Claude Code',-560,RT+40,{y:420,t0:LS('Claude Code 有')+0.05,col:'var(--coral)'});
+  FILE('AGENTS.md','很多编程 Agent',0,RT+20,{y:540,t0:LS('很多编程工具认')+0.05,col:'var(--teal)'});
+  FILE('自定义指令','聊天类 AI 的设置里',560,RT+40,{y:420,t0:LS('聊天类的 AI')+0.05,col:'var(--mustard)',ww:400});
+  const t3=LS('里面写三样东西'); BIG('三样就够了',380,RT-60,{y:720,t0:t3+0.1,fs:88,t1:LS('写好放进项目里')});
+  [['目标是什么',LS('目标是什么'),C_TEAL],['不能碰什么',LS('不能碰什么'),C_RED],['做完长什么样',LS('做完长什么样'),C_MUS]].forEach(([s,tt,c],i)=>{ const g=E(`<div style="position:relative;width:300px"><img src="assets/props/${PROPS.G12}.png" style="width:150px;display:block;margin:auto"><div class="chip" style="position:absolute;left:50%;top:62%;transform:translateX(-50%);background:${c};font-size:34px">${s}</div></div>`,{x:120+i*300-300,z:RT-40,y:180+i*40,t0:tt,anim:'drop',sfx:'stamp'}); hit(reins,tt+0.46,'kick',0.8); hit(g,tt+0.5,'press',1); });
+  const tf=LS('写好放进项目里'); const roll=P('G10',620,RT+40,260,{y:300,t0:tf,anim:'pop',idle:null,t1:LS('每次开新对话')+0.4});
+  roll.f=(t,el)=>{ const k=MK.ease.travel(clamp((t-tf-0.3)/0.7,0,1)); roll.x=620-620*k; roll.y=300-140*k; }; ev(tf+0.3,'whoosh',{g:.6}); hit(bk,tf+1.0,'press',1.3);
+  const tn2=LS('每次开新对话'); CHIP('新对话',C_GRN,-420,RT+20,{y:520,t0:tn2+0.1,fs:44});
+  const tr=LS('它都会先读一遍'); const op=P('G22',0,RT+140,360,{t0:tr+0.05,anim:'flip',sfx:'flip',idle:'float'}); SWEEP(op,tr+0.5);
+  const ty=LS('我试过');
+  SHOT('shots/agents_md.png',-430,RT+20,940,460,{t0:ty+0.05,t1:LS('做完还自己截了图')+0.2,title:'AGENTS.md',iw:940});
+  const sc2=SHOT('shots/start_chat.png',520,RT-20,400,640,{t0:ty+1.6,t1:LS('做完还自己截了图')+0.2,title:'新对话',iw:400,hls:[[200,16,190,46,ty+1.9],[14,232,370,32,LS('它先翻出说明')+0.1],[14,262,330,32,LS('一个新包都没装')+0.1]]});
+  STAMP('一个新包都没装',520,RT-60,{y:160,t0:LS('一个新包都没装')+0.4,fs:56,r:-6}); shake(LS('一个新包都没装')+0.45,6);
+  const tsh=LS('做完还自己截了图'); SHOT('shots/start_page.png',0,RT-200,980,490,{t0:tsh+0.15,title:'截图',iw:980,anim:'zoom',sfx:'click'});
+  ev(tsh+0.12,'click',{g:1.2});
+}
+
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('第二件，是鞍袋')+0.4); } }
+// ---------- 03 工具别贪多 (saddlebag) ----------
+const TL=18000;
+chapter(LS('第二件，是鞍袋')+0.02,'03','第二件马具：工具别贪多','');
+cam(LS('第二件，是鞍袋'),0,TL-1150,{d:1.1,h:600,hor:340}); CAM[CAM.length-1].drift=[0,40];
+cam(LS('十几个插件，全部'),300,TL-1150,{d:0.8,h:600,hor:340});
+cam(LS('结果马背太重'),-80,TL-1000,{d:0.7,h:580,hor:345});
+cam(LS('因为工具的说明'),1700,TL-1150,{d:1.0,h:600,hor:340});
+cam(LS('LangChain 的工程师'),1500,TL-1300,{d:0.8,h:630,hor:332});
+cam(LS('解决办法叫'),-1700,TL-1150,{d:1.1,h:600,hor:340});
+cam(LS('再翻开哪本手册'),-1650,TL-1000,{d:0.6,h:580,hor:345});
+cam(LS('所以你能做的是'),0,TL-1150,{d:1.0,h:600,hor:340});
+cam(LS('天天重复的流程'),-200,TL-1050,{d:0.7,h:590,hor:342});
+{ const _m=ELS.length;
+{ const t0=LS('第二件，是鞍袋');
+  const bag=P('H07',0,TL+60,420,{t0:t0+0.1,idle:'sway',t1:LS('结果马背太重')});
+  const tw=LS('装的是工具'); const pile=MV('M15_plugins_tumble',-560,TL+80,420,{t0:tw+0.05,t1:LS('所以你能做的是')}); ARROW(-330,TL+20,380,300,tw+0.6,{bend:-50});
+  const tk=LS('很多人觉得'); E(`<div class="paper pad sm" style="font-size:54px;border-radius:30px">越多越强？</div>`,{x:520,z:TL+40,y:600,t0:tk+0.1,t1:LS('十几个插件'),anim:'pop',sfx:'pop'});
+  const tm=LS('工具挂得越多'); const names=['搜索','邮箱','日历','相册','地图','音乐','网盘','表格','翻译','浏览器','代码'];
+  const chips=names.map((s,i)=>CHIP(s,['#E8664A','#2F8C88','#C48E1C','#5B8DEF','#2E5C4F'][i%5],-60+((i*173)%560)-280,TL+20,{y:420+((i*97)%380),t0:tm+0.1+i*0.11,t1:LS('结果马背太重')+0.3,fs:32}));
+  const t11=LS('十几个插件'); SHOT('shots/tools11.png',680,TL+60,640,720,{t0:t11+0.05,t1:LS('因为工具的说明'),title:'已连接的应用',iw:640,hls:[[16,183,140,38,t11+0.6]]});
+  const th=LS('结果马背太重'); const hv=MV('M02_horse_struggle',-80,TL+60,600,{t0:th,anim:'none',sfx:'creak'});
+  const hb=P('G18',-60,TL+50,330,{y:380,t0:th+0.1,anim:'drop',idle:null,t1:LS('所以你能做的是')}); hit(hv,th+0.56,'press',1.5); shake(th+0.56,8);
+  MV('M06_dog_worried',560,TL-20,320,{t0:th+0.5,t1:LS('所以你能做的是')});
+  const tc=LS('因为工具的说明'); const tags=['搜索','邮箱','日历','相册','地图','音乐','网盘','表格','翻译'];
+  BAR(1700,TL+20,620,1100,tc+0.05,[...tags.map((s,i)=>[LS('一开局就全塞进')+0.1+i*0.12,0.085,['#E8664A','#2F8C88','#C48E1C','#5B8DEF','#2E5C4F'][i%5],s])],{title:'上下文窗口'});
+  const ta=LS('活还没开始干'); const job=TXT('真正的任务',2450,TL+10,{y:420,t0:ta+0.05,fs:44,style:'border-color:var(--red)'}); hit(job,ta+0.6,'shake',1.4); hit(job,ta+1.1,'shake',1.4);
+  const tz=LS('脑子已经被占了'); MV('M11_robot_dizzy',1150,TL+30,460,{t0:tz+0.05,t1:LS('解决办法叫')}); STAMP('挤占了一大块',1900,TL-40,{y:300,t0:tz+0.8,fs:64,r:-5});
+  const tl=LS('LangChain 的工程师'); SHOT('cite/C05_langchain_skills.png',1250,TL-120,1000,440,{t0:tl+0.05,t1:LS('解决办法叫'),title:'LangChain 博客 · Battling Context Rot',iw:1000,anim:'slideR'});
+  const tt=LS('开局塞进太多工具'); const scl=P('G15',2600,TL-60,240,{y:60,t0:tt+0.05,idle:'sway'});
+  const nd=E(`<img src="assets/props/${PROPS.G16}.png" style="width:34px;display:block">`,{x:2600,z:TL-70,y:230,t0:tt+0.25,anim:'pop',sfx:null,bias:20}); nd.f=(t,el)=>{ const k=MK.dampedStep(t-LS('会拖累')-0.05,0.4,7); const im=el.querySelector('img'); im.style.transformOrigin='50% 88%'; im.style.transform=`rotate(${-20+150*k}deg)`; }; ev(LS('会拖累')+0.05,'creak',{g:.8});
+  TAG('拖累表现',2600,TL-80,{y:860,t0:LS('会拖累')+0.4,fs:46});
+  const ts=LS('解决办法叫'); BIG('按需取用',-1250,TL-40,{y:640,t0:ts+0.4,fs:120,color:'var(--teal-d)'}); const cat=P('G19',-1900,TL+80,420,{t0:ts+0.1,idle:null});
+  const tdir=LS('平时只放一张目录'); const dc=E(`<div class="paper" style="width:300px;padding:16px 22px"><div class="sm" style="font-size:44px">目录</div>${['写稿','做表','查资料','发邮件'].map(s=>`<div style="font-size:30px;font-weight:700;margin-top:6px">· ${s}</div>`).join('')}</div>`,{x:-1300,z:TL+40,y:260,t0:tdir+0.05,anim:'flip',sfx:'flip'});
+  const tsk=LS('用到哪个技能'); const dr=P('G20',-1900,TL+40,280,{y:120,t0:tsk+0.1,anim:'slideR',sfx:'creak',idle:null}); hit(cat,tsk+0.1,'press',0.8); HL(-1300,TL+30,445,220,40,tsk+0.15,{bias:210});
+  const tbk=LS('再翻开哪本手册'); const mo=P('G22',-1650,TL-40,300,{y:420,t0:tbk+0.05,anim:'pop',sfx:'flip',idle:'float'}); SWEEP(mo,tbk+0.5);
+  const tdo=LS('所以你能做的是'); TXT('你能做的',0,TL-60,{y:820,t0:tdo+0.05,fs:56,t1:LS('这次任务用不到')+0.6});
+  const toff=LS('这次任务用不到'); const sw=P('G23',380,TL+40,200,{y:420,t0:toff-0.2,idle:null}); MV('M08_dog_switch',650,TL+40,340,{t0:toff});
+  sw.f=(t,el)=>{ const k=MK.dampedStep(t-toff-0.8,0.5,10); el.querySelector('img').style.transform=`scaleY(${1-2*k})`; }; ev(toff+0.8,'click',{g:1.1});
+  SHOT('shots/tools1.png',-500,TL+20,520,640,{t0:toff+0.9,t1:LS('天天重复的流程')+0.4,title:'只留一个',iw:520,hls:[[14,150,110,32,toff+1.3]]});
+  const tsk2=LS('天天重复的流程'); const rl=P('G10',-200,TL+20,280,{y:260,t0:tsk2+0.05,anim:'pop',idle:'float'}); STAMP('写成技能',-200,TL-20,{y:120,t0:tsk2+1.2,fs:64,r:6}); MV('M01_horse_gallop',380,TL+60,460,{t0:tsk2+0.4});
+}
+
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('第三件，最容易')+0.4); } }
+// ---------- 04 镜子 (checkpoint) ----------
+const CK=24000;
+chapter(LS('第三件，最容易')+0.02,'04','第三件马具：让它自己检查','');
+cam(LS('第三件，最容易'),0,CK-1250,{d:1.1,h:620,hor:336}); CAM[CAM.length-1].drift=[0,40];
+cam(LS('马具各有各的用处'),0,CK-1350,{d:0.8,h:640,hor:332});
+cam(LS('可我们常常只给了'),-150,CK-1150,{d:0.9,h:600,hor:340}); cam(LS('让它写代码，却'),-1600,CK-1150,{d:1.0,h:600,hor:340}); cam(LS('让它做表格'),-1250,CK-1050,{d:0.8,h:590,hor:342});
+cam(LS('它说"完成了"'),-1350,CK-1000,{d:0.6,h:580,hor:345});
+cam(LS('还记得上期'),1500,CK-1150,{d:1.0,h:600,hor:340});
+cam(LS('少了一个大括号'),1450,CK-1000,{d:0.9,h:580,hor:345}); cam(LS('只要让它打开页面'),1500,CK-900,{d:0.8,h:570,hor:348});
+cam(LS('所以，给它一面镜子'),0,CK-1250,{d:1.0,h:620,hor:336});
+cam(LS('我让它做个计数器'),-1600,CK-1150,{d:1.1,h:600,hor:340});
+cam(LS('发现负号'),-1750,CK-950,{d:0.7,h:575,hor:346});
+cam(LS('换了字体'),-1450,CK-1150,{d:0.7,h:600,hor:340});
+{ const _m=ELS.length;
+{ const t0=LS('第三件，最容易'); const gate=P('G24',0,CK+300,760,{t0:t0+0.1,idle:null});
+  const lamp=P('G26',560,CK+120,200,{t0:t0+0.6,idle:null,t1:LS('还记得上期')});
+  const tm=LS('是一面镜子'); const mir=P('G25',0,CK+120,320,{t0:tm+0.05,anim:'drop',idle:'sway',t1:LS('可我们常常只给了')+0.3}); SWEEP(mir,tm+0.6);
+  const tu=LS('马具各有各的用处'); const rn=P('H06',-560,CK+60,300,{t0:tu+0.1,idle:'sway',t1:LS('让它写代码，却')+0.4});
+  const tr=LS('缰绳，在出发前'); TAG('出发前：指路',-560,CK+30,{y:620,t0:tr+0.1,fs:46,t1:LS('让它写代码，却')+0.4}); ARROW(-560,CK+20,120,360,tr+0.5,{bend:-40,col:'var(--teal)'}); hit(rn,tr+0.1,'kick',1);
+  const tmr=LS('镜子，在出发后'); TAG('出发后：纠错',0,CK+30,{y:760,t0:tmr+0.1,fs:46,t1:LS('让它写代码，却')+0.4}); hit(mir,tmr+0.1,'kick',1); SWEEP(mir,tmr+0.4);
+  const tg=LS('可我们常常只给了'); STRIKE(0,CK+20,820,420,tg+0.6); hit(rn,tg+0.2,'hop',0.8);
+  const tc=LS('让它写代码，却'); const c1=E(`<div class="paper pad" style="width:520px;font-size:48px;font-weight:900">写代码 <span style="color:var(--teal)">✓</span><br>运行 <span class="xx" style="color:var(--red)"></span></div>`,{x:-1950,z:CK+40,y:560,t0:tc+0.05,t1:LS('还记得上期'),anim:'flip',sfx:'flip'}); c1.f=(t,el)=>{ el.querySelector('.xx').textContent=t>tc+1.2?'✗':''; }; ev(tc+1.2,'stamp',{g:.8});
+  const tb=LS('让它做表格'); const c2=E(`<div class="paper pad" style="width:520px;font-size:48px;font-weight:900">做表格 <span style="color:var(--teal)">✓</span><br>打开看一眼 <span class="xx" style="color:var(--red)"></span></div>`,{x:-1150,z:CK+40,y:620,t0:tb+0.05,t1:LS('还记得上期'),anim:'flip',sfx:'flip'}); c2.f=(t,el)=>{ el.querySelector('.xx').textContent=t>tb+1.7?'✗':''; }; ev(tb+1.7,'stamp',{g:.8});
+  const td=LS('它说"完成了"'); const rb=MV('M10_robot_thumbs',-1550,CK+10,400,{t0:td+0.05,t1:LS('还记得上期')}); E(`<div class="paper pad sm" style="font-size:58px;border-radius:30px">完成了！</div>`,{x:-1250,z:CK-10,y:330,t0:td+0.3,t1:LS('还记得上期'),anim:'pop',sfx:'pop'});
+  STAMP('真的吗？',-1300,CK-30,{y:200,t0:td+1.4,t1:LS('还记得上期'),fs:70,r:-6});
+  const tp=LS('还记得上期'); const red=P('G27',2050,CK+120,200,{t0:tp+0.3,idle:null}); const ds=SHOT('shots/ds_broken.png',1350,CK+40,1080,600,{t0:tp+0.05,t1:LS('所以，给它一面镜子'),title:'上期 · DeepSeek 写的页面',iw:1080,anim:'iris'});
+  const tbr=LS('少了一个大括号'); BIG('少了一个 <span style="color:var(--red)">}</span>',1350,CK-20,{y:760,t0:tbr+0.1,t1:LS('所以，给它一面镜子'),fs:96});
+  const tcl=LS('点一下按钮，就能'); const cur=E(`<svg width="70" height="90" viewBox="0 0 70 90"><path d="M6 4 L6 70 L22 56 L34 84 L46 78 L34 52 L56 52 Z" fill="#fff" stroke="#3B2A20" stroke-width="5" stroke-linejoin="round"/></svg>`,{x:1250,z:CK-10,y:300,t0:LS('只要让它打开页面')+0.4,anim:'pop',sfx:null,bias:300}); hit(cur,tcl+0.2,'press',2); ev(tcl+0.2,'click',{g:1.2}); BURST(1250,CK-10,330,tcl+0.25,{n:14,cols:['#C8433A','#E8664A'],sp:360,sfx:'alarm'});
+  const tgv=LS('所以，给它一面镜子'); const mir2=P('G25',0,CK+120,320,{t0:tgv+0.05,anim:'drop',idle:'sway'}); MV('M07_dog_mirror',-520,CK+20,360,{t0:tgv+0.3});
+  CHECK(['写完代码，先跑一遍','做完文件，截图对照','说清什么算做完'],620,CK-20,[LS('写完代码，先跑')+0.3,LS('做完文件，截图')+0.3,LS('什么样才算做完')+0.2],{y:300,t0:tgv+0.6,ww:640,fs:42});
+  const tf=LS('它自己找到错'); const lr=P('G27',-80,CK+40,170,{y:640,t0:tf+0.05,t1:tf+1.2,anim:'pop',idle:null}); const lt=P('G28',-80,CK+40,170,{y:640,t0:tf+1.2,anim:'none',idle:null,sfx:'ding'}); hit(lt,tf+1.2,'hop',0.8);
+  const ta=LS('再按标准跑一遍'); E(`<div class="sm" style="font-size:120px;color:var(--teal)">↻</div>`,{x:-80,z:CK+20,y:860,t0:ta+0.05,anim:'zoom',sfx:'whoosh'}).f=(t,el)=>{ el.querySelector('div').style.transform=`rotate(${(t-ta)*360}deg)`; };
+  const tq=LS('我让它做个计数器'); const ctr=SHOT('shots/counter.png',-1900,CK+40,420,410,{t0:tq+0.05,title:'计数器',iw:420});
+  const bug=SHOT('shots/bug.png',-1300,CK+20,390,720,{t0:tq+0.6,title:'它在自己检查',iw:390,hls:[[150,230,90,70,LS('发现负号')+0.1]]});
+  const tcl2=LS('它自己点了一圈'); const cur2=E(`<svg width="60" height="78" viewBox="0 0 70 90"><path d="M6 4 L6 70 L22 56 L34 84 L46 78 L34 52 L56 52 Z" fill="#fff" stroke="#3B2A20" stroke-width="5" stroke-linejoin="round"/></svg>`,{x:-1900,z:CK+10,y:120,t0:tcl2,anim:'pop',sfx:null,bias:300});
+  cur2.f=(t,el)=>{ const u=t-tcl2; cur2.x=-1900+(u<0.7?-60:u<1.4?60:-60); }; [0.3,0.9,1.3].forEach(d=>{ hit(cur2,tcl2+d,'press',2); ev(tcl2+d,'click',{g:1}); });
+  const tneg=LS('发现负号'); STAMP('“-” 和 “1” 隔太开',-1600,CK-40,{y:120,t0:tneg+0.6,fs:52,r:-5});
+  const tfx=LS('换了字体'); SHOT('shots/final.png',-1500,CK-20,400,760,{t0:tfx+0.05,title:'修好后重测',iw:400,hls:[[190,690,110,34,tfx+1.0]],anim:'slideR'}); P('G28',-1000,CK+20,170,{y:560,t0:tfx+1.0,anim:'pop',idle:null,sfx:'ding'});
+  const tla=LS('你只看最后那一版'); const tro=P('G34',-1150,CK-60,220,{y:60,t0:tla+0.05,anim:'drop',idle:'float',sfx:'coin'}); MV('M09_dog_cheer',-1950,CK-60,320,{t0:tla+0.2});
+}
+
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('同一匹马')+0.3); } }
+// ---------- END ----------
+const te0=LS('同一匹马');
+CLIPF('M20_finish_alive',te0-0.02,LS('缰绳：一份长期')-0.02,{s0:1.0,s1:1.12});
+OVE(`<div class="cin">${torn('同一匹马',90,{r:-1.2})}</div>`,960,250,{t0:te0+0.05,t1:LS('缰绳：一份长期')-0.05,anim:'zoom',bias:700,sfx:'paper'});
+const ch1=OVE(`<div class="paper pad sm" style="font-size:64px">一直在换马</div>`,560,540,{t0:LS('有人一直在换马')+0.05,t1:LS('缰绳：一份长期')-0.05,anim:'slideL',bias:700,sfx:'whoosh'});
+OVE(`<div class="paper pad sm" style="font-size:64px;color:var(--teal-d)">在配马具 ✓</div>`,1360,540,{t0:LS('有人在配马具')+0.05,t1:LS('缰绳：一份长期')-0.05,anim:'slideR',bias:700,sfx:'whoosh'});
+const FN=30000;
+cam(LS('缰绳：一份长期')-0.01,-500,FN-1150,{d:0,h:600,hor:340}); CAM[CAM.length-1].drift=[180,20];
+cam(LS('模型决定它能跑'),0,FN-1500,{d:1.0,h:680,hor:320});
+{ const tr=LS('缰绳：一份长期'), ts=LS('鞍袋：工具少'), tm=LS('镜子：让它自己');
+  MV('M01_horse_gallop',0,FN+260,560,{t0:tr+0.1});
+  [['H06','一份长期说明',-640,tr],['H07','工具少而精',0,ts],['H08','让它自己检查',640,tm]].forEach(([n,s,x,tt])=>{ const g=P(n,x,FN+20,n==='H08'?180:240,{y:300,t0:tt+0.05,anim:'drop',idle:'sway'}); E(`<div class="paper pad" style="font-size:44px;font-weight:900;white-space:nowrap"><span style="color:var(--teal)">✓ </span>${s}</div>`,{x,z:FN,y:180,t0:tt+0.4,anim:'pop',sfx:'tick'}); hit(g,tt+0.51,'press',1); });
+  const tq=LS('模型决定它能跑');
+  const q1=BIG('模型决定它能跑多快',0,FN-200,{y:860,t0:tq+0.05,fs:100}); const q2=BIG('马具决定它能不能跑到<span style="color:var(--red)">终点</span>',0,FN-210,{y:720,t0:LS('马具决定它能不能')+0.05,fs:100});
+  P('G34',780,FN-150,200,{y:420,t0:LS('马具决定它能不能')+1.4,anim:'drop',sfx:'coin'}); BURST(0,FN-200,700,LS('马具决定它能不能')+1.5,{n:40,sp:900,up:500,life:1.8});
+}
+for(let i=0;i<CHAP.length;i++){ CHAP[i].t1=i+1<CHAP.length?CHAP[i+1].t0-0.15:LS('同一匹马')-0.1; }
+const SRC_T=END+0.9;
+OVE(`<div style="width:1920px;height:1080px;background:var(--sky)"></div>`,960,540,{t0:SRC_T-0.02,anim:'fade',bias:980});
+OVE(`<div class="paper" style="width:1500px;padding:40px 56px"><div class="sm" style="font-size:52px;margin-bottom:16px">资料来源</div><div style="font-size:26px;line-height:1.7;color:var(--ink2)">Zhang et al. · Stop Comparing LLM Agents Without Disclosing the Harness · arXiv 2605.23950（表 1）<br>Lin et al. · AHE on Terminal-Bench 2 · arXiv 2604.25850 ｜ Merrill et al. · Terminal-Bench 2.0 · arXiv 2601.11868（表 2）<br>OpenAI · GPT-6 Astra 发布公告（Mind2Web） ｜ LangChain 博客 · The Anatomy of an Agent Harness（2026-03-10）<br>Claude Code 文档 · CLAUDE.md / AGENTS.md ｜ agents.md<br>实测：v0 Agent、Gemini 关联应用页（2026-12-04）</div></div>`,960,540,{t0:SRC_T,anim:'blurin',bias:990,sfx:'paper'});

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Smiley";src:url(fonts/SmileySans.woff2) format("woff2")}
+:root{--sky:#DCEFF7;--ground:#EFE2CB;--ink:#3B2A20;--ink2:#7A6656;--red:#C8433A;--red-d:#9E2F28;--coral:#E8664A;--coral-l:#F9D3C4;--mustard:#E9B23A;--mustard-d:#C48E1C;--teal:#2F8C88;--teal-d:#1F6461;--green:#2E5C4F;--green-d:#1D3D34;--paper:#FFF9EE;--paper-e:#E6D7BD;--blue:#5B8DEF}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--sky);font-family:"Noto Sans CJK SC",sans-serif;color:var(--ink)}
+#cam{position:absolute;inset:0;overflow:hidden}
+#ground{position:absolute;left:0;top:0}
+#world{position:absolute;inset:0}
+#ov{position:absolute;inset:0}
+#vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(255,250,240,0) 50%,rgba(90,70,40,.18) 100%)}
+.mv{display:block}
+.num{font-family:"Smiley","Noto Sans CJK SC";font-weight:900;line-height:1}
+.el{position:absolute;left:0;top:0;transform-origin:0 0}
+.in{transform-origin:50% 100%}
+.ovel{position:absolute;left:0;top:0}
+.ovel .in{transform-origin:50% 50%}
+.paper{background:var(--paper);border:3px solid var(--paper-e);border-radius:16px;box-shadow:0 6px 0 rgba(120,90,60,.12),0 14px 24px rgba(90,60,30,.16)}
+.pad{padding:18px 24px}
+.h{font-weight:900}
+.mut{color:var(--ink2)}
+.sm{font-family:"Smiley","Noto Sans CJK SC",sans-serif}
+.ln{height:10px;border-radius:5px;background:#E3D3B8;margin:10px 0}
+.tagp{display:inline-flex;align-items:center;gap:10px;background:var(--paper);border:3px solid #8C6B4F;border-radius:10px;padding:6px 16px 6px 10px;font-family:"Smiley","Noto Sans CJK SC";font-size:44px;color:var(--ink);box-shadow:0 4px 0 rgba(120,90,60,.18);white-space:nowrap}
+.tagp:before{content:"";width:7px;height:30px;background:var(--red);border-radius:3px}
+.chip{display:inline-block;color:#fff;border-radius:12px;padding:8px 20px;font-size:32px;font-weight:900;white-space:nowrap}
+.stamp{border:8px solid var(--red);color:var(--red);border-radius:16px;font-weight:900;padding:2px 18px;letter-spacing:4px;background:rgba(255,249,238,.55);font-family:"Smiley","Noto Sans CJK SC";white-space:nowrap}
+.board{position:relative}
+.board .panel{background:var(--paper);border:4px solid #8C6B4F;border-radius:14px;box-shadow:0 8px 0 rgba(120,90,60,.15),0 18px 30px rgba(90,60,30,.18);position:relative;z-index:2}
+.board .leg{position:absolute;bottom:0;width:18px;background:#8C6B4F;border-radius:4px;z-index:1}
+.q{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--ink)}
+.big{font-weight:900;line-height:1;letter-spacing:-3px}
+.torn{position:relative;background:var(--paper);padding:22px 60px 26px;filter:drop-shadow(0 8px 0 rgba(120,90,60,.15)) drop-shadow(0 14px 18px rgba(90,60,30,.18))}
+.torn:before,.torn:after{content:"";position:absolute;left:34px;right:34px;height:4px;background:var(--red);box-shadow:0 8px 0 var(--red)}
+.torn:before{top:12px}.torn:after{bottom:20px}
+.torn .t{font-family:"Smiley","Noto Sans CJK SC";color:var(--ink);white-space:nowrap}
+.win{background:#fff;border-radius:16px;overflow:hidden;border:4px solid #8C6B4F;box-shadow:0 8px 0 rgba(120,90,60,.15),0 18px 30px rgba(90,60,30,.18)}
+.win .bar{height:46px;background:#F6EEDF;display:flex;align-items:center;gap:8px;padding-left:16px;border-bottom:2px solid var(--paper-e);font-size:22px;color:var(--ink2)}
+.win .bar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.win .vp{position:relative;overflow:hidden}
+.win .vp img{position:absolute;left:0;top:0}
+#sub{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);text-align:center;background:rgba(255,249,238,.94);border:2px solid var(--paper-e);border-radius:16px;padding:10px 36px 12px;box-shadow:0 8px 22px rgba(90,60,30,.16);white-space:nowrap;z-index:9000}
+#sub .zh{font-size:46px;font-weight:900;letter-spacing:1px}
+#sub .en{display:none}
+</style></head><body>
+<div id="cam"><canvas id="ground" width="1920" height="1080"></canvas><div id="world"></div><div id="vign"></div><div id="ov"></div>
+<div id="sub"><div class="zh" id="subzh"></div><div class="en" id="suben"></div></div></div>
+<script src="lines.js"></script>
+<script src="propmap.js"></script>
+<script>
+// ======================= engine =======================
+const W=document.getElementById('world'), OV=document.getElementById('ov'), G=document.getElementById('ground'), gx=G.getContext('2d');
+const F=1000; const ELS=[]; const EV=[]; const CAM=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)); const lerp=(a,b,k)=>a+(b-a)*k;
+const EASE={cam:p=>MK.ease.camera(p),io:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2, out:p=>1-Math.pow(1-p,4), in:p=>p*p*p, lin:p=>p};
+
+// ---- motion kit (ported from Table-VideoSOP production-core/motion-kit.cjs, MIT, table-video contributors) ----
+function cubicBezier(x1,y1,x2,y2){ const v=(u,a,b)=>3*(1-u)**2*u*a+3*(1-u)*u**2*b+u**3; return p=>{ p=clamp(p,0,1); if(p===0||p===1) return p; let lo=0,hi=1; for(let i=0;i<40;i++){ const m=(lo+hi)/2; if(v(m,x1,x2)<p) lo=m; else hi=m; } return v((lo+hi)/2,y1,y2); }; }
+const MK={}; MK.ease={camera:cubicBezier(.3,0,.25,1),push:cubicBezier(.35,.1,.25,1),reveal:cubicBezier(.16,1,.3,1),travel:cubicBezier(.22,.72,.22,1),process:p=>(p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2),leave:cubicBezier(.5,0,.75,.4),fall:p=>p*p};
+MK.LAG={near:3/60,mid:5/60,far:7/60};
+MK.bump=(t,s,d)=>{ const u=(t-s)/d; return u>0&&u<1?Math.sin(u*Math.PI):0; };
+MK.seg=(t,a,b,e=MK.ease.process)=>e(clamp((t-a)/(b-a),0,1));
+MK.dampedStep=(dt,z=.55,w=9.5)=>{ if(dt<=0) return 0; const wd=w*Math.sqrt(1-z*z); return 1-Math.exp(-z*w*dt)*(Math.cos(wd*dt)+z*w/wd*Math.sin(wd*dt)); };
+MK.sway=(dt,hz=1.4,decay=3.2,span=1.4)=>dt>0&&dt<span?Math.sin(dt*2*Math.PI*hz)*Math.exp(-dt*decay):0;
+MK.press=(dt,rise=.05,tau=.11,span=.5)=>dt>0&&dt<span?Math.sin(Math.min(1,dt/rise)*Math.PI/2)*Math.exp(-dt/tau):0;
+MK.shake=(dt,hz=9,decay=11,span=.34)=>dt>0&&dt<span?Math.sin(dt*2*Math.PI*hz)*Math.exp(-dt*decay):0;
+MK.env=(t,s,a=.14,r=.16,sq=.07,st=.05,se=.02)=>{ const ant=MK.seg(t,s-a,s)*(1-MK.seg(t,s,s+.06)); return sq*ant-st*MK.bump(t,s,r)+se*MK.bump(t,s+r,r); };
+MK.drop=(t,t0,t1,H)=>{ if(t<t0) return {y:-H,sq:0}; if(t<t1){ const u=(t-t0)/(t1-t0); return {y:-H*(1-u*u),sq:-.05*u*u}; } const dt=t-t1; let sq=0; if(dt<.05) sq=.09*(dt/.05); else if(dt<.15) sq=.09+(-.025-.09)*((dt-.05)/.10); else if(dt<.32) sq=-.025*(1-(dt-.15)/.17); return {y:0,sq}; };
+// reactions on an element: hit(p,t,kind) -> press down, kick (tilt with overshoot), sway, hop (anticipation + jump)
+function hit(p,t,kind='press',a=1){ (p.hits=p.hits||[]).push({t,kind,a}); if(kind!=='quiet') ev(t,kind==='hop'?'pop':'thump',{g:.35*a}); return p; }
+function react(p,t){ const o={dy:0,rot:0,sq:0}; if(!p.hits) return o; for(const h of p.hits){ const dt=t-h.t; if(dt<-0.2) continue;
+  if(h.kind==='press'){ o.sq+=0.09*h.a*MK.press(dt); }
+  else if(h.kind==='kick'){ o.rot+=7*h.a*(MK.dampedStep(dt)-1)*(dt>0?1:0)*-1*(dt<1.5?1:0); }
+  else if(h.kind==='sway'){ o.rot+=6*h.a*MK.sway(dt); }
+  else if(h.kind==='hop'){ o.sq+=MK.env(t,h.t)*1.6*h.a; const u=dt/0.42; if(u>0&&u<1) o.dy-=110*h.a*Math.sin(u*Math.PI); }
+  else if(h.kind==='shake'){ o.rot+=4*h.a*MK.shake(dt,9,6,.8); }
+  else if(h.kind==='quiet'){ o.sq+=0.06*h.a*MK.press(dt); } }
+  return o; }
+function spring(u,z=0.55,w=15){ if(u<=0) return 0; return 1-Math.exp(-z*w*u)*Math.cos(w*Math.sqrt(1-z*z)*u); }
+function L(s){ const l=LINES.find(l=>l.zh.includes(s)); if(!l) throw new Error('line '+s); return l.t0; }
+function LE(s){ return LINES.find(l=>l.zh.includes(s)).t1; }
+function mk(h){ const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstElementChild; }
+function ev(t,type,o={}){ EV.push(Object.assign({t,type},o)); }
+// element: world billboard (x,z,y) or overlay (sx,sy)
+function E(html,o){
+  const p=Object.assign({x:0,z:0,y:0,t0:-99,t1:1e9,anim:'pop',rot:0,s:1,f:null,ov:false,bias:0,sfx:null,fog:true,idle:null},o);
+  p.ph=Math.abs(p.x*13.7+p.z*3.1+p.y*0.7)%6.2832;
+  const outer=document.createElement('div'); outer.className=p.ov?'ovel':'el';
+  const inner=document.createElement('div'); inner.className='in';
+  inner.appendChild(typeof html==='string'?mk(html):html); outer.appendChild(inner);
+  (p.ov?OV:W).appendChild(outer); p.el=outer; p.inn=inner; ELS.push(p);
+  if(p.sfx && p.t0>0) ev(p.t0+0.033,p.sfx,{g:p.sg||1});
+  return p;
+}
+function animState(p,t){
+  if(t<p.t0||t>p.t1+0.35) return null;
+  const u=t-p.t0; let sc=p.s,op=1,dx=0,dy=0,rot=p.rot,blur=0,clip=null,ry=0,sq=0;
+  switch(p.anim){
+    case 'pop': sc*=u>=0?0.55+0.45*spring(u*1.1,0.5,16):0; sq=MK.env(u,0.12)*0.8; op=clamp(u*8,0,1); break;
+    case 'land': { const d=MK.drop(u,0,0.34,240); dy=d.y; sq=d.sq; op=clamp(u*7,0,1); if(u>=0.34&&!p._lev){ p._lev=1; } break; }
+    case 'drop': { const d=MK.drop(u,0,0.46,520); dy=d.y; sq=d.sq*1.2; op=clamp(u*7,0,1); break; }
+    case 'blurin': blur=8*(1-clamp(u/0.2,0,1)); op=clamp(u/0.2,0,1); break;
+    case 'fade': op=clamp(u/0.35,0,1); break;
+    case 'slideL': { const k=EASE.out(clamp(u/0.55,0,1)); dx=-520*(1-k); op=clamp(u*5,0,1); blur=6*(1-clamp(u/0.3,0,1)); break; }
+    case 'slideR': { const k=EASE.out(clamp(u/0.55,0,1)); dx=520*(1-k); op=clamp(u*5,0,1); blur=6*(1-clamp(u/0.3,0,1)); break; }
+    case 'rise': { const k=EASE.out(clamp(u/0.5,0,1)); dy=120*(1-k); op=clamp(u*4,0,1); break; }
+    case 'grow': { const k=clamp(u/0.45,0,1); sc*=1; clip=`inset(${(1-EASE.out(k))*100}% 0 0 0)`; break; }
+    case 'unroll': { const k=clamp(u/0.6,0,1); clip=`inset(0 0 ${(1-EASE.out(k))*100}% 0)`; break; }
+    case 'wipe': { const k=clamp(u/0.5,0,1); clip=`inset(0 ${(1-EASE.io(k))*100}% 0 0)`; break; }
+    case 'stamp': { const k=clamp(u/0.14,0,1); sc*=u<0.14?2.3-1.3*k:1+0.06*Math.exp(-14*(u-0.14))*Math.cos(34*(u-0.14)); op=clamp(u*12,0,1); break; }
+    case 'flip': { const k=clamp(u/0.55,0,1); ry=90*(1-EASE.out(k))+(k<1?0:0); op=clamp(u*6,0,1); if(k>0.6) ry=-8*Math.exp(-8*(u-0.33))*Math.sin((u-0.33)*18); break; }
+    case 'iris': { const k=EASE.out(clamp(u/0.5,0,1)); clip=`circle(${k*75}% at 50% 50%)`; break; }
+    case 'zoom': { const k=EASE.out(clamp(u/0.45,0,1)); sc*=0.2+0.8*k+0.06*Math.sin(clamp(u/0.6,0,1)*Math.PI); op=clamp(u*6,0,1); blur=5*(1-k); break; }
+    case 'none': break;
+  }
+  if(t>p.t1){ const v=clamp((t-p.t1)/0.22,0,1); op*=1-v; blur+=6*v; sc*=1-0.08*v; }
+  return {sc,op,dx,dy,rot,blur,clip,ry,sq};
+}
+// idle motion: continuous life after the entrance animation (props float/sway, mascots breathe/bob/walk-hop)
+function idleState(p,t){
+  const m=p.idle; if(!m||t<p.t0+0.5) return null;
+  const w=2*Math.PI, ph=p.ph, o={dx:0,dy:0,rot:0,s:1};
+  switch(m){
+    case 'float': o.dy=-12*Math.sin(w*0.42*t+ph); o.rot=2.2*Math.sin(w*0.27*t+ph*1.3); break;
+    case 'sway':  o.rot=3.6*Math.sin(w*0.33*t+ph); o.dx=5*Math.sin(w*0.33*t+ph+1); break;
+    case 'tilt':  o.rot=4.5*Math.sin(w*0.2*t+ph); o.s=1+0.012*Math.sin(w*0.2*t+ph+0.6); break;
+    case 'bob':   o.s=1+0.014*Math.sin(w*0.55*t+ph); o.dy=-9*Math.abs(Math.sin(w*0.55*t+ph)); break; // breathing + small hop
+    case 'walk': { const f=t*1.9+ph/w; o.dy=-16*Math.abs(Math.sin(w*f/2)); o.rot=2.6*Math.sin(w*f/2); o.dx=5*Math.sin(w*f/2); o.s=1+0.025*Math.cos(w*f); break; }
+    case 'nod':   o.rot=5*Math.sin(w*1.1*t+ph)*Math.exp(-0.3*((t-p.t0)%2.2)); break;
+  }
+  return o;
+}
+// camera
+function cam(t,x,z,o={}){ CAM.push(Object.assign({t,x,z,h:520,hor:350,d:1.0,e:'cam',fogN:2300,fogF:5600},o)); }
+function camAt(t){
+  let i=0; for(let j=0;j<CAM.length;j++) if(CAM[j].t<=t) i=j;
+  const k=CAM[i], pk=CAM[Math.max(0,i-1)];
+  const p=k.d<=0?1:EASE[k.e](clamp((t-k.t)/k.d,0,1));
+  const c={}; for(const key of ['x','z','h','hor','fogN','fogF']) c[key]=lerp(pk[key],k[key],p);
+  if(k.drift){ const u=t-k.t; c.x+=k.drift[0]*u; c.z+=k.drift[1]*u; c.h+=(k.drift[2]||0)*u; } else { const u=Math.max(0,t-k.t); c.z+=28*u; c.x+=8*Math.sin(u*0.6); c.h-=5*u; }
+  return c;
+}
+function proj(c,x,y,z){ const dz=z-c.z; if(dz<60) return null; const s=F/dz; return {sx:960+(x-c.x)*s, sy:c.hor+(c.h-y)*s, s, dz}; }
+// ground decorations
+const DECO=[]; { let r=7; const rnd=()=>{ r=(r*16807)%2147483647; return r/2147483647; };
+  for(let i=0;i<2600;i++){ const z=-3000+rnd()*76000; const side=rnd()<.5?-1:1; const x=side*(450+rnd()*4200); DECO.push({x,z,k:rnd()<.62?'tuft':'peb',r:rnd()}); }
+  for(let i=0;i<400;i++){ const z=-3000+rnd()*76000; DECO.push({x:(rnd()-.5)*600,z,k:'peb',r:rnd()}); } }
+function drawGround(c){
+  const g=gx; g.clearRect(0,0,1920,1080);
+  const hor=c.hor;
+  let gr=g.createLinearGradient(0,0,0,hor); gr.addColorStop(0,'#BFE0F2'); gr.addColorStop(0.7,'#E3F1F4'); gr.addColorStop(1,'#F6F1E2'); g.fillStyle=gr; g.fillRect(0,0,1920,hor);
+  // soft clouds
+  g.fillStyle='rgba(255,255,255,.75)'; for(let i=0;i<7;i++){ const x=((i*347-c.x*0.03)%2300+2300)%2300-200, y=60+((i*97)%150); g.beginPath(); g.ellipse(x,y,90+(i%3)*30,26,0,0,Math.PI*2); g.ellipse(x+60,y-14,60,24,0,0,Math.PI*2); g.ellipse(x-55,y+4,52,18,0,0,Math.PI*2); g.fill(); }
+  // far hills
+  g.fillStyle='#A9CF8A'; g.beginPath(); g.moveTo(0,hor+2); for(let x=0;x<=1920;x+=20){ const w=x+c.x*0.02; g.lineTo(x,hor-18-22*Math.sin(w/210)-9*Math.sin(w/67)); } g.lineTo(1920,hor+2); g.fill();
+  g.fillStyle='#93C277'; g.beginPath(); g.moveTo(0,hor+2); for(let x=0;x<=1920;x+=20){ const w=x+c.x*0.04+400; g.lineTo(x,hor-6-12*Math.sin(w/150)); } g.lineTo(1920,hor+2); g.fill();
+  // grass
+  gr=g.createLinearGradient(0,hor,0,1080); gr.addColorStop(0,'#9CC873'); gr.addColorStop(0.3,'#8DBE66'); gr.addColorStop(1,'#7FB35A'); g.fillStyle=gr; g.fillRect(0,hor,1920,1080-hor);
+  // red-clay track with cream rails
+  const zN=c.z+70, zF=c.z+60000;
+  const P=(x,z)=>proj(c,x,0,z);
+  const l1=P(-520,zN),l2=P(-520,zF),r1=P(520,zN),r2=P(520,zF);
+  if(l1&&l2&&r1&&r2){ const tg=g.createLinearGradient(0,hor,0,1080); tg.addColorStop(0,'#D99A72'); tg.addColorStop(1,'#C8774E'); g.fillStyle=tg;
+    g.beginPath(); g.moveTo(l1.sx,l1.sy); g.lineTo(l2.sx,l2.sy); g.lineTo(r2.sx,r2.sy); g.lineTo(r1.sx,r1.sy); g.fill();
+    g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=3; const z0=Math.ceil(c.z/300)*300;
+    for(let z=z0;z<c.z+9000;z+=300){ const a=P(-170,z),b=P(-170,z+140),a2=P(170,z),b2=P(170,z+140); if(a&&b&&a.dz>80){ g.lineWidth=Math.max(1,4*a.s); g.beginPath(); g.moveTo(a.sx,a.sy); g.lineTo(b.sx,b.sy); g.moveTo(a2.sx,a2.sy); g.lineTo(b2.sx,b2.sy); g.stroke(); } }
+    // rails
+    for(const x of [-560,560]){ const r0=proj(c,x,60,c.z+900), rf=proj(c,x,60,zF); if(r0&&rf){ g.strokeStyle='#FFF8EA'; g.lineWidth=Math.min(12,Math.max(2,10*r0.s)); g.beginPath(); g.moveTo(r0.sx,r0.sy); g.lineTo(rf.sx,rf.sy); g.stroke(); } }
+    const pz0=Math.ceil(c.z/420)*420;
+    for(let z=pz0;z<c.z+8000;z+=420){ for(const x of [-560,560]){ const a=proj(c,x,0,z), b=proj(c,x,82,z); if(a&&b&&a.dz>900){ g.strokeStyle='#F3E8D2'; g.lineWidth=Math.min(14,Math.max(2,12*a.s)); g.beginPath(); g.moveTo(a.sx,a.sy); g.lineTo(b.sx,b.sy); g.stroke(); } } }
+  }
+  for(const d of DECO){ const dz=d.z-c.z; if(dz<90||dz>9000) continue; if(Math.abs(d.x)<620) continue; const p=proj(c,d.x,0,d.z); if(!p||p.sx<-60||p.sx>1980||p.sy>1120) continue;
+    const a=clamp(1-(dz-c.fogN)/(c.fogF-c.fogN),0.12,1)*0.8; const s=p.s;
+    if(d.k==='tuft'){ g.strokeStyle=`rgba(70,120,50,${a})`; g.lineWidth=Math.max(1,3*s); g.beginPath(); for(let i=-1;i<=1;i++){ g.moveTo(p.sx+i*9*s,p.sy); g.lineTo(p.sx+i*12*s+(d.r-.5)*6*s,p.sy-(22+12*Math.abs(i===0?1:.6))*s); } g.stroke(); }
+    else { g.fillStyle=d.r<.3?`rgba(255,240,150,${a})`:d.r<.55?`rgba(255,255,255,${a})`:`rgba(232,120,96,${a*0.9})`; g.beginPath(); g.arc(p.sx,p.sy-8*s,(4+4*d.r)*s,0,Math.PI*2); g.fill(); } }
+}
+// ======================= components =======================
+const PROP=(n,x,z,w,o={})=>E(`<img src="assets/props/${n}.png" style="width:${w}px;display:block">`,Object.assign({x,z,anim:'land',sfx:'thump'},o));
+const FE=(n,x,z,w,o={})=>E(`<img src="assets/fe/${n}.png" style="width:${w}px;display:block">`,Object.assign({x,z,anim:'pop',sfx:'pop'},o));
+const TAG=(txt,x,z,o={})=>E(`<div class="tagp" style="font-size:${o.fs||34}px">${txt}</div>`,Object.assign({x,z,anim:'blurin',sfx:'tick'},o));
+const CARD=(html,x,z,w,o={})=>E(`<div class="paper pad" style="width:${w}px;${o.style||''}">${html}</div>`,Object.assign({x,z,anim:'rise',sfx:'paper'},o));
+function BOARD(html,x,z,w,o={}){ const legH=o.legH??120; return E(`<div class="board" style="width:${w}px;padding-bottom:${legH}px"><div class="panel" style="padding:${o.pad??'22px 28px'}">${html}</div><div class="leg" style="left:${w*0.18}px;height:${legH+30}px"></div><div class="leg" style="right:${w*0.18}px;height:${legH+30}px"></div></div>`,Object.assign({x,z,anim:'grow',sfx:'thump',sg:.7},o)); }
+const STAMP=(txt,x,z,o={})=>E(`<div class="stamp" style="font-size:${o.fs||64}px;transform:rotate(${o.r??-8}deg);${o.style||''}">${txt}</div>`,Object.assign({x,z,anim:'stamp',sfx:'stamp',bias:400},o));
+function COUNT(x,z,a,b,t0,t1,o={}){ const p=E(`<div class="big" style="font-size:${o.fs||200}px;color:${o.color||'var(--ink)'};font-family:${o.font||'inherit'}"><span>${a}</span>${o.suf||''}</div>`,Object.assign({x,z,anim:'blurin',t0:o.tshow??t0},o)); p.f=(t,el)=>{ const k=EASE.out(clamp((t-t0)/(t1-t0),0,1)); el.querySelector('span').textContent=Math.round(a+(b-a)*k); }; for(let i=0;i<8;i++) ev(t0+i*(t1-t0)/8,'tick',{g:.45}); return p; }
+function WIN(img,x,z,w,h,o={}){ return E(`<div class="win" style="width:${w}px"><div class="bar"><i style="background:#E8664A"></i><i style="background:#E9B23A"></i><i style="background:#2F8C88"></i><span style="margin-left:12px">${o.title||'豆包 · 网页版'}</span></div><div class="vp" style="height:${h}px"><img src="assets/${img}" style="width:${o.iw||w}px;left:${o.ix||0}px;top:${o.iy||0}px"></div></div>`,Object.assign({x,z,anim:'unroll',sfx:'paper'},o)); }
+function SVGB(w,h,inner,x,z,o={}){ return E(`<div><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible;display:block">${inner}</svg></div>`,Object.assign({x,z,anim:'none'},o)); }
+function draw(p,sel,t0,t1){ const of=p.f; p.f=(t,el)=>{ of&&of(t,el); el.querySelectorAll(sel).forEach(q=>{ const Lq=q.getTotalLength(); q.style.strokeDasharray=Lq; q.style.strokeDashoffset=Lq*(1-EASE.io(clamp((t-t0)/(t1-t0),0,1))); }); }; ev(t0,'scratch',{dur:t1-t0}); return p; }
+function GLOW(x,z,y,r,t0,t1,o={}){ const p=E(`<div style="width:${r*2}px;height:${r*2}px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,110,.85) 0%,rgba(255,214,110,.35) 40%,rgba(255,214,110,0) 70%)"></div>`,Object.assign({x,z,y:y-r,t0,t1,anim:'fade',bias:-5},o)); p.f=(t,el)=>{ el.style.opacity=0.75+0.25*Math.sin(t*5); }; return p; }
+function LAMP(x,z,y,r,t0,o={}){ const p=E(`<div style="width:${r*2}px;height:${r*2}px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,60,.95) 0%,rgba(255,90,60,.5) 35%,rgba(255,90,60,0) 70%)"></div>`,Object.assign({x,z,y:y-r,t0,anim:'fade',bias:50,sfx:'alarm'},o)); p.f=(t,el)=>{ el.style.opacity=0.65+0.35*(Math.sin((t-t0)*9)>0?1:0.4); }; return p; }
+// overlay helpers (screen coords)
+const OVE=(html,sx,sy,o={})=>E(html,Object.assign({ov:true,x:sx,z:0,y:sy},o));
+// torn strip HTML
+function torn(txt,fs,o={}){ return `<div class="torn" style="transform:rotate(${o.r??-1.5}deg);clip-path:polygon(${tornPoly()})"><div class="t" style="font-size:${fs}px">${o.no?`<span style="color:var(--red);margin-right:18px">${o.no}</span>`:''}${txt}</div></div>`; }
+function tornPoly(){ let pts=[]; let r=3; const rnd=()=>{ r=(r*48271)%2147483647; return r/2147483647; }; pts.push('0% 6%');
+  for(let i=1;i<20;i++){ pts.push(`${i*5}% ${rnd()*7}%`);} pts.push('100% 4%'); pts.push('99% 50%'); pts.push('100% 96%');
+  for(let i=19;i>0;i--){ pts.push(`${i*5}% ${100-rnd()*7}%`);} pts.push('0% 95%'); pts.push('1% 50%'); return pts.join(','); }
+// chapter tag: big center, then fly to top-left
+const CHAP=[];
+function chapter(t,no,txt,en){ const p=OVE(`<div style="width:1920px;height:860px;display:flex;align-items:center;justify-content:center"><div class="cin">${torn(txt,84,{no})}<div class="mut" style="text-align:center;font-size:22px;margin-top:6px;font-weight:700">${en}</div></div></div>`,0,0,{t0:t,anim:'none',bias:800}); CHAP.push(p); ev(t+0.03,'paper',{g:1.2}); ev(t+1.25,'whoosh',{g:.6});
+  p.f=(tt,el)=>{ const u=tt-t; const ci=el.querySelector('.cin'); const w=ci.offsetWidth,h=ci.offsetHeight; const k=EASE.io(clamp((u-1.15)/0.5,0,1)); const sf=0.5; const s=lerp(1,sf,k)*(u<0.25?0.8+0.2*spring(u*1.2,0.5,16):1);
+    const cx=lerp(960,30+w*sf/2,k), cy=lerp(430,24+h*sf/2,k); el.style.transform='translate(0px,0px)'; ci.style.transform=`translate(${cx-960}px,${cy-430}px) scale(${s})`; let op=clamp(u*6,0,1); if(tt>p.t1) op*=1-clamp((tt-p.t1)/0.25,0,1); el.style.opacity=op; el.style.display=(tt<t||tt>p.t1+0.3)?'none':''; }; p.custom=true; return p; }
+// fullscreen painting with Ken Burns
+function PAINT(n,t0,t1,o={}){ const p=OVE(`<div style="width:1920px;height:1080px;overflow:hidden;background:#000"><img src="assets/paint/${n}.jpg" style="width:1920px;height:1080px;display:block;transform-origin:${o.org||'50% 50%'}"></div>`,0,0,Object.assign({t0,t1,anim:o.anim||'none',bias:600},o)); p.custom=true;
+  p.f=(t,el)=>{ el.style.transform='translate(0px,0px)'; const k=clamp((t-t0)/(t1-t0),0,1); const im=el.querySelector('img'); im.style.transform=`scale(${lerp(o.s0||1.0,o.s1||1.08,k)}) translate(${lerp(0,o.dx||0,k)}px,${lerp(0,o.dy||0,k)}px)`;
+    let op=1; if(o.fadeIn) op=clamp((t-t0)/0.35,0,1); el.style.clipPath=o.iris?`circle(${EASE.out(clamp((t-t0)/0.5,0,1))*78}% at ${o.iris})`:''; if(t>t1) op=1-clamp((t-t1)/0.25,0,1); el.style.opacity=op; el.style.display=(t<t0||t>t1+0.26)?'none':''; }; return p; }
+// yellow highlighter wiping across a box (screen-space inside an element: pass parent element)
+function HL(x,z,y,w,h,t0,o={}){ const p=E(`<div style="width:${w}px;height:${h}px;background:rgba(255,214,70,.55);border-radius:6px;mix-blend-mode:multiply"></div>`,Object.assign({x,z,y,t0,anim:'wipe',sfx:'scratch',bias:200},o)); return p; }
+// light sweep over an element
+function SWEEP(p,t0,o={}){ const band=document.createElement('div'); band.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit'; band.innerHTML='<div style="position:absolute;top:-20%;bottom:-20%;width:38%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,250,220,.75) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg)"></div>';
+  const host=p.inn.firstElementChild; if(getComputedStyle(host).position==='static') host.style.position='relative'; host.appendChild(band); const b=band.firstChild;
+  const of=p.f; p.f=(t,el)=>{ of&&of(t,el); const k=clamp((t-t0)/(o.d||0.7),0,1); b.style.left=lerp(-45,115,EASE.io(k))+'%'; b.style.opacity=k>0&&k<1?1:0; }; ev(t0,'shine',{g:o.g||.7}); return p; }
+// particles: burst of small pieces in world space from (x,y,z)
+function BURST(x,z,y,t0,o={}){ const n=o.n||22; const cols=o.cols||['#E8664A','#E9B23A','#2F8C88','#5B8DEF','#C8433A','#FFF9EE']; let r=Math.floor(x*7+z*3+t0*100)%2147483647||5; const rnd=()=>{ r=(r*16807)%2147483647; return r/2147483647; };
+  for(let i=0;i<n;i++){ const a=rnd()*Math.PI*2, sp=(o.sp||520)*(0.45+rnd()*0.8), vx=Math.cos(a)*sp, vy=Math.abs(Math.sin(a))*sp*1.25+(o.up||200), c=cols[i%cols.length], sz=(o.sz||26)*(0.6+rnd()*0.8), sh=o.shape||(rnd()<.5?'r':'c'), dz=(rnd()-.5)*200, spin=(rnd()-.5)*900;
+    const q=E(`<div style="width:${sz}px;height:${sh==='r'?sz*0.55:sz}px;background:${c};border-radius:${sh==='c'?'50%':'3px'};box-shadow:0 2px 0 rgba(0,0,0,.08)"></div>`,{x,z:z+dz,y,t0,t1:t0+(o.life||1.4),anim:'none',noShadow:true,bias:300});
+    q.f=(t)=>{ const u=t-t0; q.x=x+vx*u; q.y=Math.max(0,y+vy*u-900*u*u); q.rot=spin*u; }; }
+  ev(t0,o.sfx||'pop',{g:.8}); }
+// pieces falling like paper / calendar pages
+function FLUTTER(x,z,y,t0,t1,o={}){ const n=o.n||10; for(let i=0;i<n;i++){ const st=t0+i*(t1-t0)/n; const q=E(`<div class="paper" style="width:${o.w||110}px;height:${(o.w||110)*0.8}px;border-radius:6px;${o.style||''}"></div>`,{x,z:z+(i%3-1)*60,y,t0:st,t1:st+(o.life||1.6),anim:'none',noShadow:true,bias:250}); const dx=(i%2?1:-1)*(160+((i*71)%200));
+  q.f=(t)=>{ const u=t-st; q.x=x+dx*u+Math.sin(u*5+i)*60; q.y=y+260*u-260*u*u*1.2; q.rot=Math.sin(u*4+i)*40+u*120*(i%2?1:-1); }; if(i%2===0) ev(st,'paper',{g:.6}); } }
+// red strike line drawn over something
+function STRIKE(x,z,y,w,t0,o={}){ return draw(SVGB(w,40,`<path class="sk" d="M4 26 L${w-4} 14" stroke="#C8433A" stroke-width="12" fill="none" stroke-linecap="round"/>`,x,z,{y,t0,anim:'none',bias:300,sfx:null}),'.sk',t0,t0+0.25); }
+// arrow drawn
+function ARROW(x,z,y,w,t0,o={}){ return draw(SVGB(w,80,`<path class="ar" d="M6 40 Q ${w/2} ${o.bend??-30} ${w-30} 40" stroke="${o.col||'#3B2A20'}" stroke-width="10" fill="none" stroke-linecap="round"/><path class="ar" d="M${w-58} 18 L${w-24} 40 L${w-58} 64" stroke="${o.col||'#3B2A20'}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,x,z,{y,t0,anim:'none',bias:150,sfx:null}),'.ar',t0,t0+0.4); }
+// camera shake (applied in render)
+const SHAKE=[]; function shake(t,a=10){ SHAKE.push([t,a]); }
+// station helper: camera dolly to look at (x,z)
+function go(t,x,z,o={}){ cam(t,x,z-(o.back||1000),Object.assign({d:o.d??0.9,h:560},o)); }
+function hold(t,x,z,o={}){ cam(t,x,z-(o.back||1000),Object.assign({d:0,h:560},o)); CAM[CAM.length-1].drift=o.drift||[0,40]; }
+// ======================= ep03 components =======================
+window.PEND=[];
+const P=(n,x,z,w,o={})=>E(`<img src="assets/props/${PROPS[n]||n}.png" style="width:${w}px;display:block;${o.flip?'transform:scaleX(-1)':''}">`,Object.assign({x,z,anim:'land',sfx:'thump',idle:'float'},o));
+const BIG=(txt,x,z,o={})=>E(`<div class="sm" style="font-size:${o.fs||120}px;color:${o.color||'var(--ink)'};white-space:nowrap;line-height:1.05;${o.style||''}">${txt}</div>`,Object.assign({x,z,anim:'zoom',sfx:'pop'},o));
+const CHIP=(txt,col,x,z,o={})=>E(`<span class="chip" style="background:${col};font-size:${o.fs||36}px">${txt}</span>`,Object.assign({x,z,anim:'pop',sfx:'pop'},o));
+function NUM(x,z,t0,t1,fn,o={}){ const p=E(`<div class="big sm" style="font-size:${o.fs||190}px;color:${o.color||'var(--ink)'};letter-spacing:0;white-space:nowrap">${fn(0)}</div>`,Object.assign({x,z,anim:'blurin',t0:o.tshow??t0},o)); p.f=(t,el)=>{ el.querySelector('.big').textContent=fn(EASE.out(clamp((t-t0)/(t1-t0),0,1))); }; const n=Math.max(4,Math.round((t1-t0)*10)); for(let i=0;i<n;i++) ev(t0+i*(t1-t0)/n,'tick',{g:.7}); return p; }
+function SHOT(img,x,z,w,h,o={}){ const p=E(`<div class="win" style="width:${w}px"><div class="bar"><i style="background:#E8664A"></i><i style="background:#E9B23A"></i><i style="background:#2F8C88"></i><span style="margin-left:12px">${o.title||''}</span></div><div class="vp" style="height:${h}px"><img src="assets/${img}" style="width:${o.iw||w}px;left:${o.ix||0}px;top:${o.iy||0}px"></div>${o.extra||''}</div>`,Object.assign({x,z,anim:'unroll',sfx:'paper'},o));
+  if(o.hls){ const vp=p.inn.querySelector('.vp'); o.hls.forEach(([x,y,w,h,ht])=>{ const d=document.createElement('div'); d.className='hlb'; d.style.cssText=`position:absolute;left:${x}px;top:${y}px;height:${h}px;width:0;background:rgba(255,206,60,.45);border-radius:6px;mix-blend-mode:multiply`; d.dataset.w=w; d.dataset.t=ht; vp.appendChild(d); ev(ht,'scratch',{dur:.4,g:.7}); });
+    const of0=p.f; p.f=(t,el)=>{ of0&&of0(t,el); el.querySelectorAll('.hlb').forEach(d=>{ d.style.width=(+d.dataset.w)*EASE.out(clamp((t-(+d.dataset.t))/0.4,0,1))+'px'; }); }; }
+  if(o.scroll){ const [ts,te,y0,y1]=o.scroll; const of1=p.f; p.f=(t,el)=>{ of1&&of1(t,el); el.querySelector('.vp img').style.top=lerp(y0,y1,MK.ease.process(clamp((t-ts)/(te-ts),0,1)))+'px'; }; ev(ts,'scratch',{dur:Math.min(1.2,te-ts),g:.6}); }
+  if(o.zoom){ const [ts,te,s1,ox,oy]=o.zoom; const of2=p.f; p.f=(t,el)=>{ of2&&of2(t,el); const im=el.querySelector('.vp img'); im.style.transformOrigin=`${ox}px ${oy}px`; im.style.transform=`scale(${lerp(1,s1,MK.ease.camera(clamp((t-ts)/(te-ts),0,1)))})`; }; }
+  return p; }
+// keyed Muse clip (RGBA webp sequence, 96 frames @24fps, looping)
+function MV(n,x,z,w,o={}){ const p=E(`<img class="mv" src="assets/mv/${n}/0001.webp" style="width:${w}px;${o.flip?'transform:scaleX(-1)':''}">`,Object.assign({x,z,anim:'land',sfx:o.sfx===undefined?'pop':o.sfx},o)); const N=o.n||96, ts=o.ts;
+  p.f=(t,el)=>{ const u=t-(ts??p.t0); let i=Math.floor(Math.max(0,u)*24*(o.rate||1)); i=o.once?Math.min(N-1,i):i%N; const want=`assets/mv/${n}/${String(i+1).padStart(4,'0')}.webp`; const im=el.querySelector('img')||el; if(!im.src.endsWith(want)){ im.src=want; window.PEND.push(im.decode().catch(()=>{})); } }; return p; }
+// painting video as fullscreen (frames 120 @24fps, plays once then holds)
+function CLIPF(n,t0,t1,o={}){ const p=OVE(`<div style="width:1920px;height:1080px;overflow:hidden;background:#000"><img src="assets/clip/${n}/0001.jpg" style="width:1920px;height:1080px;object-fit:cover;display:block"></div>`,0,0,Object.assign({t0,t1,anim:'none',bias:600},o)); p.custom=true;
+  p.f=(t,el)=>{ el.style.transform='translate(0px,0px)'; const im=el.querySelector('img'); let i=Math.floor(Math.max(0,t-t0)*24*(o.rate||1)); i=i%238; if(i>119) i=237-i; const want=`assets/clip/${n}/${String(i+1).padStart(4,'0')}.jpg`; if(!im.src.endsWith(want)){ im.src=want; window.PEND.push(im.decode().catch(()=>{})); }
+    const k=clamp((t-t0)/(t1-t0),0,1); im.style.transform=`scale(${lerp(o.s0||1.02,o.s1||1.1,MK.ease.camera(k))})`; im.style.filter=o.dark?`brightness(${o.dark})`:''; let op=1; if(o.fadeIn) op=clamp((t-t0)/0.3,0,1); if(t>t1) op=1-clamp((t-t1)/0.22,0,1); el.style.opacity=op; el.style.clipPath=o.iris?`circle(${EASE.out(clamp((t-t0)/0.5,0,1))*80}% at ${o.iris})`:''; el.style.display=(t<t0||t>t1+0.25)?'none':''; }; return p; }
+// painting video inside a window frame in the world
+function CLIPW(n,x,z,w,o={}){ const h=Math.round(w*0.5526); const p=E(`<div class="win" style="width:${w}px"><div class="vp" style="height:${h}px"><img src="assets/clip/${n}/0001.jpg" style="width:${w}px;height:${h}px;object-fit:cover"></div></div>`,Object.assign({x,z,anim:'iris',sfx:'whoosh'},o));
+  p.f=(t,el)=>{ const im=el.querySelector('img'); const i=Math.min(119,Math.floor(Math.max(0,t-p.t0)*24)); const want=`assets/clip/${n}/${String(i+1).padStart(4,'0')}.jpg`; if(!im.src.endsWith(want)){ im.src=want; window.PEND.push(im.decode().catch(()=>{})); } }; return p; }
+const TXT=(html,x,z,o={})=>E(`<div class="paper pad" style="font-size:${o.fs||40}px;white-space:nowrap;font-weight:900;${o.style||''}">${html}</div>`,Object.assign({x,z,anim:'pop',sfx:'paper'},o));
+const FILE=(name,sub,x,z,o={})=>E(`<div class="paper" style="width:${o.ww||360}px;padding:18px 22px 20px;border-left:14px solid ${o.col||'var(--teal)'}"><div style="font:900 40px/1.1 Menlo,monospace;color:var(--ink)">${name}</div><div class="mut" style="font-size:26px;margin-top:8px;font-weight:700">${sub}</div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div></div>`,Object.assign({x,z,anim:'flip',sfx:'flip'},o));
+function BAR(x,z,y,w,t0,segs,o={}){ // context bar filling with coloured blocks: segs=[[t,frac,col,label]]
+  const p=E(`<div class="paper" style="width:${w}px;padding:14px"><div class="mut" style="font-size:28px;font-weight:900;margin-bottom:10px">${o.title||'上下文'}</div><div class="bx" style="position:relative;height:74px;border-radius:10px;background:#EFE4CF;overflow:hidden"></div></div>`,Object.assign({x,z,y,t0,anim:'rise',sfx:'paper'},o));
+  const bx=p.inn.querySelector('.bx'); let acc=0; segs.forEach(([ts,fr,col,lab])=>{ const d=document.createElement('div'); d.style.cssText=`position:absolute;top:0;bottom:0;left:${acc*100}%;width:0;background:${col};color:#fff;font:900 28px/74px Smiley;text-align:center;white-space:nowrap;overflow:hidden;border-right:3px solid rgba(255,255,255,.6)`; d.textContent=lab||''; d.dataset.t=ts; d.dataset.f=fr; bx.appendChild(d); acc+=fr; ev(ts,'press',{g:.6}); });
+  p.f=(t,el)=>{ el.querySelectorAll('.bx>div').forEach(d=>{ d.style.width=(+d.dataset.f*100*MK.ease.travel(clamp((t-(+d.dataset.t))/0.35,0,1)))+'%'; }); }; return p; }
+function CHECK(items,x,z,t0s,o={}){ const p=E(`<div class="paper" style="width:${o.ww||620}px;padding:22px 30px">${items.map((s,i)=>`<div style="display:flex;align-items:center;gap:18px;margin:10px 0;font-size:${o.fs||44}px;font-weight:900"><span class="bx" style="width:52px;height:52px;border:5px solid var(--ink);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font:900 46px Smiley;color:var(--red)"></span><span>${s}</span></div>`).join('')}</div>`,Object.assign({x,z,anim:'rise',sfx:'paper'},o));
+  t0s.forEach(tt=>ev(tt,'tick',{g:1})); p.f=(t,el)=>{ el.querySelectorAll('.bx').forEach((b,i)=>{ b.textContent=t>=t0s[i]?'✓':''; b.style.transform=t>=t0s[i]?`scale(${1+0.35*Math.exp(-10*(t-t0s[i]))})`:''; }); }; return p; }
+// ======================= SCENES ep03 =======================
+const END=LINES[LINES.length-1].t1; const DUR=END+3.6; window.DUR=DUR;
+const tT0=LINES.find(l=>l.sec==='title').t0, tT1=LINES.find(l=>l.sec==='title').t1;
+const LS=s=>L(s), LT=s=>LE(s);
+const C_COR='var(--coral)', C_TEAL='var(--teal)', C_MUS='var(--mustard-d)', C_RED='var(--red)', C_GRN='var(--green)';
+
+// ---------- OPENING ----------
+CLIPF('M16_track_start_alive',0,LS('一套马具')-0.02,{s0:1.0,s1:1.12});
+OVE(`<div class="cin">${torn('同一个模型',96,{r:-1.5})}</div>`,960,330,{t0:0.08,t1:LS('一套马具')-0.05,anim:'zoom',bias:700,sfx:'paper'});
+OVE(`<span class="chip" style="background:var(--teal);font-size:44px">SWE-bench Pro · 同一项代码修复测试</span>`,960,520,{t0:LS('参加同一项')+0.1,t1:LS('一套马具')-0.05,anim:'slideR',bias:700,sfx:'whoosh'});
+const S0=0;
+cam(LS('一套马具')-0.01,-430,S0-1000,{d:0,h:560,hor:350}); CAM[CAM.length-1].drift=[18,30];
+cam(LS('换一套马具'),430,S0-1000,{d:0.8,h:560,hor:350}); CAM[CAM.length-1].drift=[18,30];
+cam(LS('马还是那匹马'),0,S0-1500,{d:0.9,h:640,hor:330});
+cam(LS('成绩差了'),0,S0-1250,{d:0.7,h:600,hor:330});
+{ const t1=LS('一套马具'), t2=LS('换一套马具');
+  const hL=P('H05',-560,S0+80,480,{t0:t1,idle:'bob',sfx:'thump'});
+  const gL=P('H11',-560,S0+70,380,{y:300,t0:t1+0.35,anim:'drop',idle:'sway'}); hit(hL,t1+0.81,'press',1.2);
+  CHIP('SEAL 标准马具','#8C8C84',-560,S0+40,{y:540,t0:t1+0.5,fs:34});
+  const sb=P('G02',-30,S0+260,300,{t0:t1+0.15,idle:null,sfx:'thump'});
+  NUM(-560,S0-10,t1+0.9,t1+2.2,k=>(45.9*k).toFixed(1)+'%',{y:690,fs:130,color:'#6E6A60',bias:200});
+  const hR=MV('M01_horse_gallop',560,S0+80,520,{t0:t2,sfx:'thump'});
+  const gR=P('H07',560,S0+60,280,{y:330,t0:t2+0.3,anim:'drop',idle:'sway'});
+  CHIP('Claude Code 马具',C_COR,560,S0+40,{y:560,t0:t2+0.5,fs:34});
+  NUM(560,S0-10,t2+0.8,t2+2.1,k=>(55.4*k).toFixed(1)+'%',{y:700,fs:130,color:'var(--red)',bias:200});
+  const tm=LS('马还是那匹马');
+  CHIP('同一个模型：Claude Opus 4.5','var(--green)',0,S0-40,{y:900,t0:tm+0.1,fs:40});
+  BIG('=',0,S0+20,{y:420,t0:tm+0.5,fs:170,color:'var(--ink)'});
+  const tx=LS('马具一换'); hit(gL,tx+0.05,'kick',1.3); hit(gR,tx+0.25,'kick',1.3); ARROW(-200,S0-20,560,420,tx+0.1,{bend:-60,col:'var(--red)'});
+  const tc=LS('成绩差了'); STAMP('相差 9.5 个百分点',0,S0-60,{y:200,t0:tc+0.15,fs:72,r:-5}); shake(tc+0.2,9); hit(hR,tc+0.2,'hop',0.8);
+  BURST(0,S0-60,300,tc+0.2,{n:26,sp:700});
+}
+// ---------- TITLE ----------
+CLIPF('M20_finish_alive',tT0-0.02,tT1+0.05,{dark:0.62,s0:1.08,s1:1.0});
+const ttl=OVE(`<div style="width:1920px;height:940px;display:flex;align-items:center;justify-content:center"><div class="cin" style="text-align:center"><div style="display:inline-block">${torn('同一个模型',104,{r:-1.2})}</div><br><div style="margin-top:20px;display:inline-block" class="t2">${torn('为什么别人的 <span style="color:var(--red)">Agent</span> 就是更好用？',92,{r:1})}</div></div></div>`,0,0,{t0:tT0,t1:tT1+0.05,anim:'none',bias:900}); ttl.custom=true;
+ttl.f=(t,el)=>{ const u=t-tT0; el.style.transform='translate(0px,0px)'; el.querySelector('.cin').style.transform=`scale(${0.7+0.3*spring(u*1.1,0.55,14)})`; const t2=el.querySelector('.t2'); t2.style.transform=`scale(${u<0.8?0:0.6+0.4*spring((u-0.8)*1.1,0.5,15)})`; el.style.opacity=clamp(u*6,0,1)*(t>tT1?1-clamp((t-tT1)/0.2,0,1):1); el.style.display=(t<tT0||t>tT1+0.3)?'none':''; };
+ev(tT0+0.05,'paper',{g:1.2}); ev(tT0+0.85,'stamp',{g:.9}); shake(tT0+0.9,8);
+{ const tp=OVE(`<img src="assets/props/${PROPS.H09}.png" style="width:150px">`,1640,200,{t0:tT0+1.3,t1:tT1,anim:'drop',bias:950,sfx:'coin'}); }
+// ---------- TOC ----------
+const tc0=LS('这期讲清楚');
+CLIPF('M17_workshop_alive',tc0-0.02,LS('很多人以为')-0.02,{dark:0.55,s0:1.0,s1:1.12});
+OVE(`<div class="sm" style="font-size:64px;color:#FFF5E0;white-space:nowrap">这期讲清楚四件事</div>`,960,150,{t0:tc0+0.05,t1:LS('很多人以为')-0.05,anim:'blurin',bias:700,sfx:'whoosh'});
+[['一，','Agent 到底是什么','H05'],['二，','第一件马具：说明书','H06'],['三，','第二件马具：工具别贪多','H07'],['四，','第三件马具：让它自己检查','H08']].forEach(([k,txt,ic],i)=>{ const t=LS(k); const y=300+i*165;
+  OVE(`<div>${torn(txt,62,{no:'0'+(i+1),r:i%2?1.2:-1.2})}</div>`,880,y,{t0:t,t1:LS('很多人以为')-0.05,anim:i%2?'slideL':'slideR',bias:700,sfx:'paper'});
+  const ico=OVE(`<img src="assets/props/${PROPS[ic]}.png" style="width:150px">`,1520,y,{t0:t+0.25,t1:LS('很多人以为')-0.05,anim:'drop',bias:720,sfx:'thump'}); hit(ico,t+0.9,'sway',0.8); hit(ico,t+1.9,'hop',0.6); });
+
+// ---------- 01 Agent 到底是什么 (workshop on the infield) ----------
+const WS=6000;
+chapter(LS('很多人以为')+0.02,'01','Agent 到底是什么','');
+cam(LS('很多人以为'),0,WS-1150,{d:0,h:600,hor:340}); CAM[CAM.length-1].drift=[0,40];
+cam(LS('LangChain 有个说法'),330,WS-1150,{d:0.8,h:600,hor:340});
+cam(LS('就都算 harness'),0,WS-1300,{d:0.8,h:640,hor:330});
+cam(LS('harness 这个词'),-160,WS-1250,{d:0.8,h:600,hor:340});
+cam(LS('模型是一匹千里马'),60,WS-950,{d:0.7,h:560,hor:350});
+cam(LS('缰绳、鞍袋、镜子'),0,WS-1250,{d:0.8,h:600,hor:340});
+cam(LS('配上马具，它才能'),420,WS-1150,{d:0.8,h:600,hor:340});
+{ const _m=ELS.length;
+{ const t0=LS('很多人以为');
+  const bench=P('G07',-640,WS+260,520,{t0:t0+0.2,t1:LS('harness 这个词'),idle:null});
+  const hs=P('H05',0,WS+60,640,{t0:t0+0.1,t1:LS('模型是一匹千里马')+0.02,idle:'bob'});
+  const eq=TXT('Agent ＝ 模型',0,WS+30,{y:720,t0:t0+1.7,t1:LS('就都算 harness'),fs:58});
+  const tn=LS('其实不是'); STRIKE(0,WS+20,770,440,tn+0.05); hit(hs,tn+0.1,'shake',1); hit(eq,tn+0.1,'kick',1.4);
+  const tl=LS('LangChain 有个说法');
+  SHOT('cite/C04_langchain_horse.png',700,WS+120,760,330,{t0:tl+0.05,t1:LS('Agent，等于模型'),title:'LangChain 博客 · The Anatomy of an Agent Harness',iw:760,hls:[[0,0,760,0,LS('只要不是模型本身')+0.1]]});
+  TAG('If you’re not the model, you’re the harness.',700,WS+80,{y:520,t0:LS('只要不是模型本身')+0.1,t1:LS('Agent，等于模型'),fs:34});
+  TAG('不是模型的，都算 harness',700,WS+70,{y:440,t0:LS('就都算 harness')+0.1,t1:LS('Agent，等于模型'),fs:40});
+  // ring of harness pieces around the horse
+  const th=LS('就都算 harness'); const ring=[['H06',-420,520,200],['H08',430,560,150],['G21',-470,140,190],['G17',470,120,220],['G10',0,820,200]];
+  const rp=ring.map(([n,x,y,w],i)=>P(n,x,WS+40,w,{y,t0:th+0.15+i*0.14,t1:LS('harness 这个词')+0.1,anim:'pop',idle:'float',sfx:'pop'}));
+  const tq=LS('Agent，等于模型');
+  const row=[['Agent',C_RED,tq+0.05],['＝','#8C6B4F',tq+0.55],['模型',C_MUS,tq+0.85],['＋','#8C6B4F',tq+1.45],['harness',C_TEAL,tq+1.75]];
+  row.forEach(([s,c,tt],i)=>{ const q=OVE(`<span class="chip" style="background:${c};font-size:70px">${s}</span>`,560+i*200,230,{t0:tt,t1:LS('harness 这个词')+0.2,anim:'pop',sfx:'pop',bias:400}); hit(q,tt+0.4,'press',1); });
+  const tw=LS('harness 这个词');
+  const peg=P('G08',-720,WS+420,620,{t0:tw+0.05,idle:null}); TAG('harness ＝ 马具',-720,WS+380,{y:700,t0:tw+0.5,fs:48});
+  const dg=MV('M04_dog_hammer',640,WS+80,380,{t0:tw+0.3}); for(let k=0;k<4;k++) hit(peg,tw+0.7+k*0.35,'quiet',0.6);
+  const tk=LS('模型是一匹千里马');
+  const gal=MV('M01_horse_gallop',0,WS+60,700,{t0:tk,anim:'none',sfx:null}); ev(tk,'whoosh',{g:.8});
+  TAG('模型 ＝ 千里马',0,WS+30,{y:760,t0:tk+0.4,fs:48,t1:LS('缰绳、鞍袋、镜子')});
+  FLUTTER(-500,WS+100,300,tk+0.2,tk+1.8,{n:6,w:60,style:'background:#E9C9A4;border:none'});
+  const tg=LS('缰绳、鞍袋、镜子'); const gear=[['H06','缰绳',-430,tg+0.05],['H07','鞍袋',30,tg+0.75],['H08','镜子',470,tg+1.5]];
+  gear.forEach(([n,lab,x,tt])=>{ const g=P(n,x,WS-60,n==='H08'?200:260,{y:560,t0:tt,anim:'drop',idle:'sway'}); CHIP(lab,C_COR,x,WS-80,{y:500,t0:tt+0.4,fs:40}); hit(gal,tt+0.46,'press',0.8); });
+  const tr=LS('配上马具，它才能');
+  CLIPW('M19_checkpoint_alive',760,WS+20,720,{t0:tr+0.05,t1:LS('换马具不换马')});
+}
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('换马具不换马')+1.0); } }
+// data wall to the right of the workshop
+const DW=WS+1800;
+cam(LS('换马具不换马'),-900,DW-1150,{d:1.0,h:600,hor:340});
+cam(LS('只把马具改了十轮'),-1050,DW-1000,{d:0.7,h:580,hor:345});
+cam(LS('从百分之六十九点七'),-900,DW-1200,{d:0.7,h:610,hor:338});
+cam(LS('OpenAI 发布新模型时'),900,DW-1150,{d:1.0,h:600,hor:340});
+cam(LS('速度提到了'),900,DW-1000,{d:0.6,h:580,hor:345});
+cam(LS('还有一组测试'),2700,DW-1150,{d:1.0,h:600,hor:340});
+cam(LS('输入量却是对方'),2750,DW-1000,{d:0.6,h:580,hor:345});
+cam(LS('马具不光管跑得'),900,DW-2600,{d:1.1,h:820,hor:300}); CAM[CAM.length-1].drift=[120,160,-20];
+cam(LS('好消息是'),0,WS-1150,{d:1.0,h:600,hor:340});
+{ const _m=ELS.length;
+{ const tq=LS('换马具不换马'); const dgw=MV('M06_dog_worried',-1500,DW+40,330,{t0:tq+0.1,t1:LS('只把马具改了十轮')-0.3});
+  BIG('差别有多大？',-900,DW+60,{y:720,t0:tq+0.5,fs:96,t1:LS('终端任务的通过率')});
+  const tf=LS('有团队固定一个模型'); const h1=P('H05',-380,DW+120,400,{t0:tf+0.05,idle:'bob'}); CHIP('固定：GPT-5.4',C_GRN,-380,DW+60,{y:420,t0:tf+0.4,fs:36});
+  const t10=LS('只把马具改了十轮'); const ham=MV('M04_dog_hammer',-1350,DW+80,360,{t0:t10-0.2,anim:'pop'}); const sd=P('H07',-1000,DW+60,260,{y:120,t0:t10,anim:'drop',idle:null});
+  NUM(-1050,DW+40,t10+0.15,t10+1.7,k=>'第 '+Math.max(1,Math.round(10*k))+' 轮',{y:330,fs:72,color:'var(--ink)'}); for(let k=0;k<10;k++) hit(sd,t10+0.2+k*0.16,'quiet',0.7);
+  const tp=LS('终端任务的通过率'); TAG('Terminal-Bench 2 · pass@1',-900,DW+30,{y:760,t0:tp+0.05,fs:40});
+  const t69=LS('从百分之六十九点七'); NUM(-900,DW-20,t69+0.1,t69+1.9,k=>(69.7+7.3*k).toFixed(1)+'%',{y:560,fs:170,color:'var(--red)',tshow:t69+0.05});
+  STAMP('+7.3',-420,DW-40,{y:620,t0:t69+2.0,fs:80,r:8}); hit(h1,t69+2.0,'hop',0.9);
+  const to=LS('OpenAI 发布新模型时'); const spd=P('G31',900,DW+120,560,{t0:to+0.1,idle:null}); CHIP('GPT-6 Astra',C_GRN,560,DW+60,{y:440,t0:to+0.5,fs:40});
+  const tn=LS('也配了一套新版马具'); const ns=P('H07',1400,DW+60,250,{y:60,t0:tn+0.05,anim:'drop',idle:'sway'}); CHIP('新版 Codex 马具',C_COR,1400,DW+40,{y:380,t0:tn+0.5,fs:34}); SWEEP(ns,tn+0.7);
+  const tw=LS('同一组网页任务'); TAG('Mind2Web 网页任务',900,DW+40,{y:760,t0:tw+0.05,fs:40});
+  const ts=LS('速度提到了');
+  const nd=E(`<img src="assets/props/${PROPS.G30}.png" style="width:60px;display:block">`,{x:900,z:DW+110,y:60,t0:to+0.4,anim:'pop',sfx:null,bias:20}); nd.inn.style.transformOrigin='50% 92%';
+  nd.f=(t,el)=>{ const k=MK.dampedStep(t-ts-0.1,0.45,8); el.querySelector('img').style.transform=`rotate(${-72+130*k}deg)`; el.querySelector('img').style.transformOrigin='50% 92%'; }; ev(ts+0.1,'whoosh',{g:.7});
+  NUM(900,DW+10,ts+0.1,ts+1.3,k=>(1+0.9*k).toFixed(1)+'×',{y:620,fs:150,color:'var(--red)'}); shake(ts+1.3,6);
+  const tm=LS('还有一组测试'); TAG('Terminal-Bench 2.0 · Claude Opus 4.5',2700,DW+40,{y:800,t0:tm+0.1,fs:38});
+  const jar=P('G32',2250,DW+80,300,{t0:tm+0.4,idle:'float'}); const silo=P('G33',3150,DW+120,520,{t0:tm+0.6,t1:LS('输入量却是对方'),idle:null});
+  const tl=LS('分数低的那套马具'); CHIP('Terminus 2 · 57.8%',C_TEAL,2250,DW+30,{y:380,t0:tl+0.1,fs:36}); const cc=CHIP('Claude Code · 52.1%',C_RED,3150,DW+30,{y:640,t0:tl+0.6,fs:36}); hit(cc,tl+1.2,'kick',1.2);
+  const ti=LS('输入量却是对方'); const pour=MV('M14_coins_pour',3150,DW+120,560,{t0:ti,anim:'none',sfx:null}); ev(ti,'coin',{g:1}); for(let k=0;k<8;k++) ev(ti+0.25+k*0.22,'coin',{g:.5});
+  CHIP('390 万 token',C_TEAL,2250,DW+20,{y:-40,t0:ti+0.2,fs:34}); CHIP('2.57 亿 token',C_RED,3150,DW+20,{y:-40,t0:ti+0.5,fs:34});
+  NUM(2700,DW-30,ti+0.3,ti+1.6,k=>'×'+Math.round(1+65*k),{y:560,fs:180,color:'var(--red)'}); shake(ti+1.6,8);
+  const tb=LS('还管跑一趟'); BIG('一趟烧多少 token',900,DW-200,{y:980,t0:tb+0.05,fs:110,t1:LS('好消息是')}); BURST(2700,DW,500,tb+0.3,{n:30,cols:['#E9B23A','#C48E1C','#F6D77A'],shape:'c',sfx:'coin'});
+}
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('好消息是')+0.4); } }
+{ const tgd=LS('好消息是'); const dg2=MV('M03_dog_pull_reins',-420,WS-80,430,{t0:tgd+0.1}); const hz=MV('M01_horse_gallop',260,WS+60,520,{t0:tgd+0.2});
+  const ty=LS('这套马具，你自己'); TXT('这套马具，你自己就能配',100,WS-120,{y:700,t0:ty+0.1,fs:56}); hit(dg2,ty+0.6,'hop',0.8); }
+
+// ---------- 02 说明书 (reins) ----------
+const RT=12000;
+chapter(LS('第一件，是缰绳')+0.02,'02','第一件马具：说明书','');
+cam(LS('第一件，是缰绳'),0,RT-1150,{d:1.1,h:600,hor:340}); CAM[CAM.length-1].drift=[0,40];
+cam(LS('没留说明，每次'),-1550,RT-1050,{d:0.9,h:600,hor:340});
+cam(LS('少交代一句'),-1400,RT-1200,{d:0.7,h:620,hor:334});
+cam(LS('现在不少工具'),0,RT-1200,{d:0.9,h:600,hor:340});
+cam(LS('里面写三样东西'),380,RT-1000,{d:0.8,h:580,hor:345});
+cam(LS('写好放进项目里'),0,RT-1150,{d:0.8,h:600,hor:340});
+cam(LS('我试过'),0,RT-950,{d:0.9,h:580,hor:345});
+cam(LS('做完还自己截了图'),0,RT-950,{d:0.6,h:580,hor:345});
+{ const _m=ELS.length;
+{ const t0=LS('第一件，是缰绳');
+  const reins=P('H06',120,RT+60,420,{t0:t0+0.1,idle:'sway'}); const dgr=MV('M03_dog_pull_reins',-480,RT+40,420,{t0:t0+0.4});
+  const tb=LS('也就是一份说明书'); const sc=P('G11',620,RT+80,300,{y:120,t0:tb+0.05,anim:'unroll',sfx:'paper',idle:'sway'}); hit(reins,tb+0.3,'kick',1);
+  TAG('缰绳 ＝ 说明书',120,RT+30,{y:820,t0:tb+0.5,fs:48,t1:LS('没留说明，每次')+0.5});
+  const tn=LS('没留说明，每次'); const nc=[0,1,2].map(i=>TXT('新对话 '+(i+1),-2000+i*300,RT+60,{y:160+i*20,t0:tn+0.2+i*0.5,fs:54,t1:LS('现在不少工具')}));
+  const tj=LS('你都得从头交代'); const dw=MV('M06_dog_worried',-1100,RT+40,340,{t0:tj+0.1,t1:LS('现在不少工具')}); const stk=P('G14',-1500,RT+120,300,{t0:tj+0.3,idle:'sway',t1:LS('现在不少工具')});
+  const tw=LS('我是谁，在做什么'); const bb=[['我是谁',-1950,560,0],['在做什么',-1550,700,0.9],['有哪些规矩',-1150,580,1.85]].map(([s,x,y,d])=>E(`<div class="paper pad sm" style="font-size:66px;border-radius:30px">${s}</div>`,{x,z:RT+20,y,t0:tw+d,t1:LS('现在不少工具'),anim:'pop',sfx:'pop'}));
+  const tp=LS('少交代一句'); const lost=bb[1]; lost.f=(t,el)=>{ if(t>tp+0.15){ const u=t-tp-0.15; el.querySelector('div').style.transform=`translateY(${900*u*u}px) rotate(${80*u}deg)`; el.style.opacity=1-clamp(u/0.9,0,1);} }; ev(tp+0.2,'whoosh',{g:.6});
+  P('G13',-1300,RT+200,520,{t0:tp+0.5,anim:'fade',idle:null,sfx:null,t1:LS('现在不少工具')});
+  const zig=MV('M01_horse_gallop',-1300,RT+150,360,{t0:tp+0.55,t1:LS('现在不少工具'),sfx:'whoosh'}); zig.f2=zig.f; zig.f=(t,el)=>{ zig.f2(t,el); zig.x=-1300+260*Math.sin((t-tp)*3.2); };
+  const tt=LS('现在不少工具'); const bk=P('G21',0,RT+160,240,{t0:tt+0.1,idle:'float'});
+  const ts=LS('都能存一份项目说明'); TAG('项目说明',0,RT+120,{y:340,t0:ts+0.1,fs:46});
+  FILE('CLAUDE.md','Claude Code',-560,RT+40,{y:420,t0:LS('Claude Code 有')+0.05,col:'var(--coral)'});
+  FILE('AGENTS.md','很多编程 Agent',0,RT+20,{y:540,t0:LS('很多编程工具认')+0.05,col:'var(--teal)'});
+  FILE('自定义指令','聊天类 AI 的设置里',560,RT+40,{y:420,t0:LS('聊天类的 AI')+0.05,col:'var(--mustard)',ww:400});
+  const t3=LS('里面写三样东西'); BIG('三样就够了',380,RT-60,{y:720,t0:t3+0.1,fs:88,t1:LS('写好放进项目里')});
+  [['目标是什么',LS('目标是什么'),C_TEAL],['不能碰什么',LS('不能碰什么'),C_RED],['做完长什么样',LS('做完长什么样'),C_MUS]].forEach(([s,tt,c],i)=>{ const g=E(`<div style="position:relative;width:300px"><img src="assets/props/${PROPS.G12}.png" style="width:150px;display:block;margin:auto"><div class="chip" style="position:absolute;left:50%;top:62%;transform:translateX(-50%);background:${c};font-size:34px">${s}</div></div>`,{x:120+i*300-300,z:RT-40,y:180+i*40,t0:tt,anim:'drop',sfx:'stamp'}); hit(reins,tt+0.46,'kick',0.8); hit(g,tt+0.5,'press',1); });
+  const tf=LS('写好放进项目里'); const roll=P('G10',620,RT+40,260,{y:300,t0:tf,anim:'pop',idle:null,t1:LS('每次开新对话')+0.4});
+  roll.f=(t,el)=>{ const k=MK.ease.travel(clamp((t-tf-0.3)/0.7,0,1)); roll.x=620-620*k; roll.y=300-140*k; }; ev(tf+0.3,'whoosh',{g:.6}); hit(bk,tf+1.0,'press',1.3);
+  const tn2=LS('每次开新对话'); CHIP('新对话',C_GRN,-420,RT+20,{y:520,t0:tn2+0.1,fs:44});
+  const tr=LS('它都会先读一遍'); const op=P('G22',0,RT+140,360,{t0:tr+0.05,anim:'flip',sfx:'flip',idle:'float'}); SWEEP(op,tr+0.5);
+  const ty=LS('我试过');
+  SHOT('shots/agents_md.png',-430,RT+20,940,460,{t0:ty+0.05,t1:LS('做完还自己截了图')+0.2,title:'AGENTS.md',iw:940});
+  const sc2=SHOT('shots/start_chat.png',520,RT-20,400,640,{t0:ty+1.6,t1:LS('做完还自己截了图')+0.2,title:'新对话',iw:400,hls:[[200,16,190,46,ty+1.9],[14,232,370,32,LS('它先翻出说明')+0.1],[14,262,330,32,LS('一个新包都没装')+0.1]]});
+  STAMP('一个新包都没装',520,RT-60,{y:160,t0:LS('一个新包都没装')+0.4,fs:56,r:-6}); shake(LS('一个新包都没装')+0.45,6);
+  const tsh=LS('做完还自己截了图'); SHOT('shots/start_page.png',0,RT-200,980,490,{t0:tsh+0.15,title:'截图',iw:980,anim:'zoom',sfx:'click'});
+  ev(tsh+0.12,'click',{g:1.2});
+}
+
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('第二件，是鞍袋')+0.4); } }
+// ---------- 03 工具别贪多 (saddlebag) ----------
+const TL=18000;
+chapter(LS('第二件，是鞍袋')+0.02,'03','第二件马具：工具别贪多','');
+cam(LS('第二件，是鞍袋'),0,TL-1150,{d:1.1,h:600,hor:340}); CAM[CAM.length-1].drift=[0,40];
+cam(LS('十几个插件，全部'),300,TL-1150,{d:0.8,h:600,hor:340});
+cam(LS('结果马背太重'),-80,TL-1000,{d:0.7,h:580,hor:345});
+cam(LS('因为工具的说明'),1700,TL-1150,{d:1.0,h:600,hor:340});
+cam(LS('LangChain 的工程师'),1500,TL-1300,{d:0.8,h:630,hor:332});
+cam(LS('解决办法叫'),-1700,TL-1150,{d:1.1,h:600,hor:340});
+cam(LS('再翻开哪本手册'),-1650,TL-1000,{d:0.6,h:580,hor:345});
+cam(LS('所以你能做的是'),0,TL-1150,{d:1.0,h:600,hor:340});
+cam(LS('天天重复的流程'),-200,TL-1050,{d:0.7,h:590,hor:342});
+{ const _m=ELS.length;
+{ const t0=LS('第二件，是鞍袋');
+  const bag=P('H07',0,TL+60,420,{t0:t0+0.1,idle:'sway',t1:LS('结果马背太重')});
+  const tw=LS('装的是工具'); const pile=MV('M15_plugins_tumble',-560,TL+80,420,{t0:tw+0.05,t1:LS('所以你能做的是')}); ARROW(-330,TL+20,380,300,tw+0.6,{bend:-50});
+  const tk=LS('很多人觉得'); E(`<div class="paper pad sm" style="font-size:54px;border-radius:30px">越多越强？</div>`,{x:520,z:TL+40,y:600,t0:tk+0.1,t1:LS('十几个插件'),anim:'pop',sfx:'pop'});
+  const tm=LS('工具挂得越多'); const names=['搜索','邮箱','日历','相册','地图','音乐','网盘','表格','翻译','浏览器','代码'];
+  const chips=names.map((s,i)=>CHIP(s,['#E8664A','#2F8C88','#C48E1C','#5B8DEF','#2E5C4F'][i%5],-60+((i*173)%560)-280,TL+20,{y:420+((i*97)%380),t0:tm+0.1+i*0.11,t1:LS('结果马背太重')+0.3,fs:32}));
+  const t11=LS('十几个插件'); SHOT('shots/tools11.png',680,TL+60,640,720,{t0:t11+0.05,t1:LS('因为工具的说明'),title:'已连接的应用',iw:640,hls:[[16,183,140,38,t11+0.6]]});
+  const th=LS('结果马背太重'); const hv=MV('M02_horse_struggle',-80,TL+60,600,{t0:th,anim:'none',sfx:'creak'});
+  const hb=P('G18',-60,TL+50,330,{y:380,t0:th+0.1,anim:'drop',idle:null,t1:LS('所以你能做的是')}); hit(hv,th+0.56,'press',1.5); shake(th+0.56,8);
+  MV('M06_dog_worried',560,TL-20,320,{t0:th+0.5,t1:LS('所以你能做的是')});
+  const tc=LS('因为工具的说明'); const tags=['搜索','邮箱','日历','相册','地图','音乐','网盘','表格','翻译'];
+  BAR(1700,TL+20,620,1100,tc+0.05,[...tags.map((s,i)=>[LS('一开局就全塞进')+0.1+i*0.12,0.085,['#E8664A','#2F8C88','#C48E1C','#5B8DEF','#2E5C4F'][i%5],s])],{title:'上下文窗口'});
+  const ta=LS('活还没开始干'); const job=TXT('真正的任务',2450,TL+10,{y:420,t0:ta+0.05,fs:44,style:'border-color:var(--red)'}); hit(job,ta+0.6,'shake',1.4); hit(job,ta+1.1,'shake',1.4);
+  const tz=LS('脑子已经被占了'); MV('M11_robot_dizzy',1150,TL+30,460,{t0:tz+0.05,t1:LS('解决办法叫')}); STAMP('挤占了一大块',1900,TL-40,{y:300,t0:tz+0.8,fs:64,r:-5});
+  const tl=LS('LangChain 的工程师'); SHOT('cite/C05_langchain_skills.png',1250,TL-120,1000,440,{t0:tl+0.05,t1:LS('解决办法叫'),title:'LangChain 博客 · Battling Context Rot',iw:1000,anim:'slideR'});
+  const tt=LS('开局塞进太多工具'); const scl=P('G15',2600,TL-60,240,{y:60,t0:tt+0.05,idle:'sway'});
+  const nd=E(`<img src="assets/props/${PROPS.G16}.png" style="width:34px;display:block">`,{x:2600,z:TL-70,y:230,t0:tt+0.25,anim:'pop',sfx:null,bias:20}); nd.f=(t,el)=>{ const k=MK.dampedStep(t-LS('会拖累')-0.05,0.4,7); const im=el.querySelector('img'); im.style.transformOrigin='50% 88%'; im.style.transform=`rotate(${-20+150*k}deg)`; }; ev(LS('会拖累')+0.05,'creak',{g:.8});
+  TAG('拖累表现',2600,TL-80,{y:860,t0:LS('会拖累')+0.4,fs:46});
+  const ts=LS('解决办法叫'); BIG('按需取用',-1250,TL-40,{y:640,t0:ts+0.4,fs:120,color:'var(--teal-d)'}); const cat=P('G19',-1900,TL+80,420,{t0:ts+0.1,idle:null});
+  const tdir=LS('平时只放一张目录'); const dc=E(`<div class="paper" style="width:300px;padding:16px 22px"><div class="sm" style="font-size:44px">目录</div>${['写稿','做表','查资料','发邮件'].map(s=>`<div style="font-size:30px;font-weight:700;margin-top:6px">· ${s}</div>`).join('')}</div>`,{x:-1300,z:TL+40,y:260,t0:tdir+0.05,anim:'flip',sfx:'flip'});
+  const tsk=LS('用到哪个技能'); const dr=P('G20',-1900,TL+40,280,{y:120,t0:tsk+0.1,anim:'slideR',sfx:'creak',idle:null}); hit(cat,tsk+0.1,'press',0.8); HL(-1300,TL+30,445,220,40,tsk+0.15,{bias:210});
+  const tbk=LS('再翻开哪本手册'); const mo=P('G22',-1650,TL-40,300,{y:420,t0:tbk+0.05,anim:'pop',sfx:'flip',idle:'float'}); SWEEP(mo,tbk+0.5);
+  const tdo=LS('所以你能做的是'); TXT('你能做的',0,TL-60,{y:820,t0:tdo+0.05,fs:56,t1:LS('这次任务用不到')+0.6});
+  const toff=LS('这次任务用不到'); const sw=P('G23',380,TL+40,200,{y:420,t0:toff-0.2,idle:null}); MV('M08_dog_switch',650,TL+40,340,{t0:toff});
+  sw.f=(t,el)=>{ const k=MK.dampedStep(t-toff-0.8,0.5,10); el.querySelector('img').style.transform=`scaleY(${1-2*k})`; }; ev(toff+0.8,'click',{g:1.1});
+  SHOT('shots/tools1.png',-500,TL+20,520,640,{t0:toff+0.9,t1:LS('天天重复的流程')+0.4,title:'只留一个',iw:520,hls:[[14,150,110,32,toff+1.3]]});
+  const tsk2=LS('天天重复的流程'); const rl=P('G10',-200,TL+20,280,{y:260,t0:tsk2+0.05,anim:'pop',idle:'float'}); STAMP('写成技能',-200,TL-20,{y:120,t0:tsk2+1.2,fs:64,r:6}); MV('M01_horse_gallop',380,TL+60,460,{t0:tsk2+0.4});
+}
+
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('第三件，最容易')+0.4); } }
+// ---------- 04 镜子 (checkpoint) ----------
+const CK=24000;
+chapter(LS('第三件，最容易')+0.02,'04','第三件马具：让它自己检查','');
+cam(LS('第三件，最容易'),0,CK-1250,{d:1.1,h:620,hor:336}); CAM[CAM.length-1].drift=[0,40];
+cam(LS('马具各有各的用处'),0,CK-1350,{d:0.8,h:640,hor:332});
+cam(LS('可我们常常只给了'),-150,CK-1150,{d:0.9,h:600,hor:340}); cam(LS('让它写代码，却'),-1600,CK-1150,{d:1.0,h:600,hor:340}); cam(LS('让它做表格'),-1250,CK-1050,{d:0.8,h:590,hor:342});
+cam(LS('它说"完成了"'),-1350,CK-1000,{d:0.6,h:580,hor:345});
+cam(LS('还记得上期'),1500,CK-1150,{d:1.0,h:600,hor:340});
+cam(LS('少了一个大括号'),1450,CK-1000,{d:0.9,h:580,hor:345}); cam(LS('只要让它打开页面'),1500,CK-900,{d:0.8,h:570,hor:348});
+cam(LS('所以，给它一面镜子'),0,CK-1250,{d:1.0,h:620,hor:336});
+cam(LS('我让它做个计数器'),-1600,CK-1150,{d:1.1,h:600,hor:340});
+cam(LS('发现负号'),-1750,CK-950,{d:0.7,h:575,hor:346});
+cam(LS('换了字体'),-1450,CK-1150,{d:0.7,h:600,hor:340});
+{ const _m=ELS.length;
+{ const t0=LS('第三件，最容易'); const gate=P('G24',0,CK+300,760,{t0:t0+0.1,idle:null});
+  const lamp=P('G26',560,CK+120,200,{t0:t0+0.6,idle:null,t1:LS('还记得上期')});
+  const tm=LS('是一面镜子'); const mir=P('G25',0,CK+120,320,{t0:tm+0.05,anim:'drop',idle:'sway',t1:LS('可我们常常只给了')+0.3}); SWEEP(mir,tm+0.6);
+  const tu=LS('马具各有各的用处'); const rn=P('H06',-560,CK+60,300,{t0:tu+0.1,idle:'sway',t1:LS('让它写代码，却')+0.4});
+  const tr=LS('缰绳，在出发前'); TAG('出发前：指路',-560,CK+30,{y:620,t0:tr+0.1,fs:46,t1:LS('让它写代码，却')+0.4}); ARROW(-560,CK+20,120,360,tr+0.5,{bend:-40,col:'var(--teal)'}); hit(rn,tr+0.1,'kick',1);
+  const tmr=LS('镜子，在出发后'); TAG('出发后：纠错',0,CK+30,{y:760,t0:tmr+0.1,fs:46,t1:LS('让它写代码，却')+0.4}); hit(mir,tmr+0.1,'kick',1); SWEEP(mir,tmr+0.4);
+  const tg=LS('可我们常常只给了'); STRIKE(0,CK+20,820,420,tg+0.6); hit(rn,tg+0.2,'hop',0.8);
+  const tc=LS('让它写代码，却'); const c1=E(`<div class="paper pad" style="width:520px;font-size:48px;font-weight:900">写代码 <span style="color:var(--teal)">✓</span><br>运行 <span class="xx" style="color:var(--red)"></span></div>`,{x:-1950,z:CK+40,y:560,t0:tc+0.05,t1:LS('还记得上期'),anim:'flip',sfx:'flip'}); c1.f=(t,el)=>{ el.querySelector('.xx').textContent=t>tc+1.2?'✗':''; }; ev(tc+1.2,'stamp',{g:.8});
+  const tb=LS('让它做表格'); const c2=E(`<div class="paper pad" style="width:520px;font-size:48px;font-weight:900">做表格 <span style="color:var(--teal)">✓</span><br>打开看一眼 <span class="xx" style="color:var(--red)"></span></div>`,{x:-1150,z:CK+40,y:620,t0:tb+0.05,t1:LS('还记得上期'),anim:'flip',sfx:'flip'}); c2.f=(t,el)=>{ el.querySelector('.xx').textContent=t>tb+1.7?'✗':''; }; ev(tb+1.7,'stamp',{g:.8});
+  const td=LS('它说"完成了"'); const rb=MV('M10_robot_thumbs',-1550,CK+10,400,{t0:td+0.05,t1:LS('还记得上期')}); E(`<div class="paper pad sm" style="font-size:58px;border-radius:30px">完成了！</div>`,{x:-1250,z:CK-10,y:330,t0:td+0.3,t1:LS('还记得上期'),anim:'pop',sfx:'pop'});
+  STAMP('真的吗？',-1300,CK-30,{y:200,t0:td+1.4,t1:LS('还记得上期'),fs:70,r:-6});
+  const tp=LS('还记得上期'); const red=P('G27',2050,CK+120,200,{t0:tp+0.3,idle:null}); const ds=SHOT('shots/ds_broken.png',1350,CK+40,1080,600,{t0:tp+0.05,t1:LS('所以，给它一面镜子'),title:'上期 · DeepSeek 写的页面',iw:1080,anim:'iris'});
+  const tbr=LS('少了一个大括号'); BIG('少了一个 <span style="color:var(--red)">}</span>',1350,CK-20,{y:760,t0:tbr+0.1,t1:LS('所以，给它一面镜子'),fs:96});
+  const tcl=LS('点一下按钮，就能'); const cur=E(`<svg width="70" height="90" viewBox="0 0 70 90"><path d="M6 4 L6 70 L22 56 L34 84 L46 78 L34 52 L56 52 Z" fill="#fff" stroke="#3B2A20" stroke-width="5" stroke-linejoin="round"/></svg>`,{x:1250,z:CK-10,y:300,t0:LS('只要让它打开页面')+0.4,anim:'pop',sfx:null,bias:300}); hit(cur,tcl+0.2,'press',2); ev(tcl+0.2,'click',{g:1.2}); BURST(1250,CK-10,330,tcl+0.25,{n:14,cols:['#C8433A','#E8664A'],sp:360,sfx:'alarm'});
+  const tgv=LS('所以，给它一面镜子'); const mir2=P('G25',0,CK+120,320,{t0:tgv+0.05,anim:'drop',idle:'sway'}); MV('M07_dog_mirror',-520,CK+20,360,{t0:tgv+0.3});
+  CHECK(['写完代码，先跑一遍','做完文件，截图对照','说清什么算做完'],620,CK-20,[LS('写完代码，先跑')+0.3,LS('做完文件，截图')+0.3,LS('什么样才算做完')+0.2],{y:300,t0:tgv+0.6,ww:640,fs:42});
+  const tf=LS('它自己找到错'); const lr=P('G27',-80,CK+40,170,{y:640,t0:tf+0.05,t1:tf+1.2,anim:'pop',idle:null}); const lt=P('G28',-80,CK+40,170,{y:640,t0:tf+1.2,anim:'none',idle:null,sfx:'ding'}); hit(lt,tf+1.2,'hop',0.8);
+  const ta=LS('再按标准跑一遍'); E(`<div class="sm" style="font-size:120px;color:var(--teal)">↻</div>`,{x:-80,z:CK+20,y:860,t0:ta+0.05,anim:'zoom',sfx:'whoosh'}).f=(t,el)=>{ el.querySelector('div').style.transform=`rotate(${(t-ta)*360}deg)`; };
+  const tq=LS('我让它做个计数器'); const ctr=SHOT('shots/counter.png',-1900,CK+40,420,410,{t0:tq+0.05,title:'计数器',iw:420});
+  const bug=SHOT('shots/bug.png',-1300,CK+20,390,720,{t0:tq+0.6,title:'它在自己检查',iw:390,hls:[[150,230,90,70,LS('发现负号')+0.1]]});
+  const tcl2=LS('它自己点了一圈'); const cur2=E(`<svg width="60" height="78" viewBox="0 0 70 90"><path d="M6 4 L6 70 L22 56 L34 84 L46 78 L34 52 L56 52 Z" fill="#fff" stroke="#3B2A20" stroke-width="5" stroke-linejoin="round"/></svg>`,{x:-1900,z:CK+10,y:120,t0:tcl2,anim:'pop',sfx:null,bias:300});
+  cur2.f=(t,el)=>{ const u=t-tcl2; cur2.x=-1900+(u<0.7?-60:u<1.4?60:-60); }; [0.3,0.9,1.3].forEach(d=>{ hit(cur2,tcl2+d,'press',2); ev(tcl2+d,'click',{g:1}); });
+  const tneg=LS('发现负号'); STAMP('“-” 和 “1” 隔太开',-1600,CK-40,{y:120,t0:tneg+0.6,fs:52,r:-5});
+  const tfx=LS('换了字体'); SHOT('shots/final.png',-1500,CK-20,400,760,{t0:tfx+0.05,title:'修好后重测',iw:400,hls:[[190,690,110,34,tfx+1.0]],anim:'slideR'}); P('G28',-1000,CK+20,170,{y:560,t0:tfx+1.0,anim:'pop',idle:null,sfx:'ding'});
+  const tla=LS('你只看最后那一版'); const tro=P('G34',-1150,CK-60,220,{y:60,t0:tla+0.05,anim:'drop',idle:'float',sfx:'coin'}); MV('M09_dog_cheer',-1950,CK-60,320,{t0:tla+0.2});
+}
+
+for(let _i=_m;_i<ELS.length;_i++){ if(!ELS[_i].custom) ELS[_i].t1=Math.min(ELS[_i].t1,LS('同一匹马')+0.3); } }
+// ---------- END ----------
+const te0=LS('同一匹马');
+CLIPF('M20_finish_alive',te0-0.02,LS('缰绳：一份长期')-0.02,{s0:1.0,s1:1.12});
+OVE(`<div class="cin">${torn('同一匹马',90,{r:-1.2})}</div>`,960,250,{t0:te0+0.05,t1:LS('缰绳：一份长期')-0.05,anim:'zoom',bias:700,sfx:'paper'});
+const ch1=OVE(`<div class="paper pad sm" style="font-size:64px">一直在换马</div>`,560,540,{t0:LS('有人一直在换马')+0.05,t1:LS('缰绳：一份长期')-0.05,anim:'slideL',bias:700,sfx:'whoosh'});
+OVE(`<div class="paper pad sm" style="font-size:64px;color:var(--teal-d)">在配马具 ✓</div>`,1360,540,{t0:LS('有人在配马具')+0.05,t1:LS('缰绳：一份长期')-0.05,anim:'slideR',bias:700,sfx:'whoosh'});
+const FN=30000;
+cam(LS('缰绳：一份长期')-0.01,-500,FN-1150,{d:0,h:600,hor:340}); CAM[CAM.length-1].drift=[180,20];
+cam(LS('模型决定它能跑'),0,FN-1500,{d:1.0,h:680,hor:320});
+{ const tr=LS('缰绳：一份长期'), ts=LS('鞍袋：工具少'), tm=LS('镜子：让它自己');
+  MV('M01_horse_gallop',0,FN+260,560,{t0:tr+0.1});
+  [['H06','一份长期说明',-640,tr],['H07','工具少而精',0,ts],['H08','让它自己检查',640,tm]].forEach(([n,s,x,tt])=>{ const g=P(n,x,FN+20,n==='H08'?180:240,{y:300,t0:tt+0.05,anim:'drop',idle:'sway'}); E(`<div class="paper pad" style="font-size:44px;font-weight:900;white-space:nowrap"><span style="color:var(--teal)">✓ </span>${s}</div>`,{x,z:FN,y:180,t0:tt+0.4,anim:'pop',sfx:'tick'}); hit(g,tt+0.51,'press',1); });
+  const tq=LS('模型决定它能跑');
+  const q1=BIG('模型决定它能跑多快',0,FN-200,{y:860,t0:tq+0.05,fs:100}); const q2=BIG('马具决定它能不能跑到<span style="color:var(--red)">终点</span>',0,FN-210,{y:720,t0:LS('马具决定它能不能')+0.05,fs:100});
+  P('G34',780,FN-150,200,{y:420,t0:LS('马具决定它能不能')+1.4,anim:'drop',sfx:'coin'}); BURST(0,FN-200,700,LS('马具决定它能不能')+1.5,{n:40,sp:900,up:500,life:1.8});
+}
+for(let i=0;i<CHAP.length;i++){ CHAP[i].t1=i+1<CHAP.length?CHAP[i+1].t0-0.15:LS('同一匹马')-0.1; }
+const SRC_T=END+0.9;
+OVE(`<div style="width:1920px;height:1080px;background:var(--sky)"></div>`,960,540,{t0:SRC_T-0.02,anim:'fade',bias:980});
+OVE(`<div class="paper" style="width:1500px;padding:40px 56px"><div class="sm" style="font-size:52px;margin-bottom:16px">资料来源</div><div style="font-size:26px;line-height:1.7;color:var(--ink2)">Zhang et al. · Stop Comparing LLM Agents Without Disclosing the Harness · arXiv 2605.23950（表 1）<br>Lin et al. · AHE on Terminal-Bench 2 · arXiv 2604.25850 ｜ Merrill et al. · Terminal-Bench 2.0 · arXiv 2601.11868（表 2）<br>OpenAI · GPT-6 Astra 发布公告（Mind2Web） ｜ LangChain 博客 · The Anatomy of an Agent Harness（2026-03-10）<br>Claude Code 文档 · CLAUDE.md / AGENTS.md ｜ agents.md<br>实测：v0 Agent、Gemini 关联应用页（2026-12-04）</div></div>`,960,540,{t0:SRC_T,anim:'blurin',bias:990,sfx:'paper'});
+const subEl=document.getElementById('sub'), subzh=document.getElementById('subzh');
+let lastBlur=-1;
+const CAMDIV=document.getElementById('cam');
+function render(t){
+  window.PEND=[];
+  const c=camAt(t), c2=camAt(t+1/30);
+  drawGround(c);
+  const p1=proj(c,c.x,c.h-520,c.z+1100), p2=proj(c2,c.x,c.h-520,c.z+1100); let v=0; if(p1&&p2){ v=Math.hypot(p2.sx-p1.sx,p2.sy-p1.sy); }
+  v=Math.max(v,Math.abs(c2.h-c.h)*0.9);
+  const bl=Math.round(clamp((v-12)/10,0,2.5)*2)/2; if(bl!==lastBlur){ W.style.filter=bl>0?`blur(${bl}px)`:'none'; G.style.filter=bl>0?`blur(${bl*0.7}px)`:'none'; lastBlur=bl; }
+  // shake
+  let sx0=0,sy0=0; for(const [ts,a] of SHAKE){ const u=t-ts; if(u>=0&&u<0.32){ const e=a*Math.exp(-u*12); sx0+=e*Math.sin(u*90); sy0+=e*Math.cos(u*77); } }
+  CAMDIV.style.transform=(sx0||sy0)?`translate(${sx0.toFixed(1)}px,${sy0.toFixed(1)}px) scale(1.01)`:'';
+  const SH=[];
+  for(const p of ELS){
+    const st=animState(p,t);
+    if(!st){ if(p.el.style.display!=='none') p.el.style.display='none'; if(!p.custom) continue; else { if(p.f&&t>=p.t0-0.01&&t<=p.t1+0.4) p.f(t,p.el); continue; } }
+    if(p.f) p.f(t,p.el);
+    p.el.style.display='';
+    if(p.custom){ p.el.style.zIndex=5000+p.bias; continue; }
+    if(p.w===undefined){ p.w=p.el.offsetWidth; p.h=p.el.offsetHeight; }
+    let sx,sy,s,dz=0,fogA=1,dof=0;
+    if(p.ov){ s=1; sx=p.x-p.w/2; sy=p.y-p.h/2; p.inn.style.transformOrigin='50% 50%'; }
+    else{ const q=proj(c,p.x,p.y,p.z); if(!q||q.dz<220){ p.el.style.display='none'; continue; } s=q.s; dz=q.dz; sx=q.sx-p.w*s/2; sy=q.sy-p.h*s;
+      if(sx>1920+200||sx+p.w*s<-200||sy>1180||sy+p.h*s<-200){ p.el.style.display='none'; continue; }
+      fogA=1-clamp((dz-c.fogN)/(c.fogF-c.fogN),0,0.88); if(dz<420) fogA*=clamp((dz-220)/200,0,1);
+      if(c.fogF<9000) dof=clamp((dz-2300)/2200,0,1)*2.2; }
+    p.el.style.transform=`translate(${sx}px,${sy}px) scale(${s})`;
+    p.el.style.zIndex=p.ov?(5000+p.bias):Math.max(1,Math.round(4000-dz/20+p.bias));
+    const io=idleState(p,t)||{dx:0,dy:0,rot:0,s:1}; const rc=react(p,t); const sq=(st.sq||0)+rc.sq;
+    p.inn.style.transformOrigin=p.ov?'50% 50%':'50% 100%';
+    const S=st.sc*io.s; p.inn.style.transform=`translate(${st.dx+io.dx}px,${st.dy+io.dy+rc.dy}px) rotate(${st.rot+io.rot+rc.rot}deg) scale(${(S*(1+sq*0.6)).toFixed(4)},${(S*(1-sq)).toFixed(4)})`+(st.ry?` perspective(900px) rotateY(${st.ry}deg)`:'');
+    p.inn.style.opacity=st.op*fogA;
+    const fb=st.blur+dof; p.inn.style.filter=fb>0.3?`blur(${fb.toFixed(1)}px)`:'';
+    p.inn.style.clipPath=st.clip||'';
+    if(!p.ov&&p.y<5&&!p.noShadow&&s>0.05) SH.push([sx+p.w*s/2,sy+p.h*s,p.w*s*0.40,Math.max(3,16*s),st.op*fogA]);
+  }
+  for(const [x,y,rx,ry,a] of SH){ const g=gx.createRadialGradient(x,y,0,x,y,rx); g.addColorStop(0,`rgba(110,80,50,${0.28*a})`); g.addColorStop(1,'rgba(110,80,50,0)'); gx.save(); gx.translate(x,y); gx.scale(1,ry/rx); gx.translate(-x,-y); gx.fillStyle=g; gx.beginPath(); gx.arc(x,y,rx,0,Math.PI*2); gx.fill(); gx.restore(); }
+  const ln=LINES.find(l=>t>=l.t0&&t<l.t1+0.02);
+  const show=ln&&ln.sec!=='title'&&t<SRC_T;
+  subEl.style.display=show?'block':'none';
+  if(show){ subzh.textContent=ln.zh_disp; subEl.style.opacity=clamp((t-ln.t0)/0.1,0,1); }
+}
+for(const p of ELS){ p.el.inn=p.inn; }
+window.render=render; window.EV=EV;
+document.fonts.load('40px Smiley').then(()=>document.fonts.ready).then(()=>{ const imgs=[...document.images]; Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))).then(()=>{ render(0); window.READY=true; }); });
+</script>
+</body></html>
