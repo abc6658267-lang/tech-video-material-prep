@@ -1,3 +1,4 @@
 *.glb filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
 final/*.mp4 filter=lfs diff=lfs merge=lfs -text
+handoff/*.zip filter=lfs diff=lfs merge=lfs -text
